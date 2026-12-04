@@ -26,7 +26,7 @@ module.exports = {
   setupFiles: ['./jest/setup.ts'],
   setupFilesAfterEnv: ['./jest/setupFilesAfterEnv.ts'],
   transformIgnorePatterns: [
-    'node_modules/(?!(@flyerhq|@react-native|react-native|react-native-url-polyfill|uuid|react-native-reanimated|react-native-gesture-handler|react-native-vector-icons|react-native-image-viewing|react-native-parsed-text|@react-navigation/.*|@react-native-masked-view/masked-view|react-native-linear-gradient|react-native-picker-select|react-native-paper|react-native-keyboard-controller|react-native-drawer-layout|marked|react-native-code-highlighter|react-syntax-highlighter|trim-newlines|react-native-worklets)/)',
+    'node_modules/(?!(@flyerhq|@react-native|react-native|react-native-url-polyfill|uuid|react-native-reanimated|react-native-gesture-handler|react-native-vector-icons|react-native-image-viewing|react-native-parsed-text|@react-navigation/.*|@react-native-masked-view/masked-view|react-native-linear-gradient|react-native-picker-select|react-native-paper|react-native-keyboard-controller|react-native-drawer-layout|react-native-code-highlighter|react-native-enriched-markdown|react-syntax-highlighter|trim-newlines|react-native-worklets)/)',
   ],
   testMatch: [
     '**/__tests__/**/*.test.[jt]s?(x)',
@@ -91,6 +91,10 @@ module.exports = {
       '<rootDir>/__mocks__/external/@gorhom/bottom-sheet.js',
     '^@pocketpalai/react-native-speech$':
       '<rootDir>/__mocks__/external/@pocketpalai/react-native-speech.ts',
+    '^@pocketpalai/react-native-speech/zh$':
+      '<rootDir>/__mocks__/external/@pocketpalai/react-native-speech-zh.ts',
+    '^@pocketpalai/react-native-speech/lib/module/engines/kokoro/languageG2P$':
+      '<rootDir>/__mocks__/external/@pocketpalai/react-native-speech-zh.ts',
     '^@pocketpalai/react-native-speech-phonon$':
       '<rootDir>/__mocks__/external/@pocketpalai/react-native-speech-phonon.ts',
   },

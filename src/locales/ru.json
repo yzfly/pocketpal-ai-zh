@@ -771,6 +771,30 @@
       "usingServerDefaultUnreported": "Используется значение сервера по умолчанию (не сообщается)",
       "resetToServerDefault": "Значение сервера по умолчанию: {{value}} · Сбросить",
       "resetToServerDefaultAccessibilityLabel": "Сброс {{name}} к значениям сервера по умолчанию, {{value}}"
+    },
+    "messageMenuButton": {
+      "accessibilityLabel": "Другие действия",
+      "openMenuAction": "Открыть меню сообщения"
+    },
+    "markdownView": {
+      "selectionMenu": {
+        "copy": "Копировать",
+        "copyAsMarkdown": "Копировать как Markdown",
+        "copyImageUrl": "Копировать URL изображения",
+        "copyImageUrls": "Копировать URL изображений ({{count}})"
+      },
+      "accessibility": {
+        "bulletPoint": "Пункт списка",
+        "nestedBulletPoint": "Вложенный пункт списка",
+        "orderedItem": "Элемент списка {{n}}",
+        "nestedOrderedItem": "Вложенный элемент списка {{n}}",
+        "quote": "Цитата",
+        "nestedQuote": "Вложенная цитата",
+        "tableRow": "Строка {{n}}: {{content}}",
+        "rotorHeadings": "Заголовки",
+        "rotorLinks": "Ссылки",
+        "rotorImages": "Изображения"
+      }
     }
   },
   "feedback": {
@@ -974,6 +998,12 @@
         "memoryWarningButton": "Показать детали предупреждения о памяти",
         "integrityWarningButton": "Показать детали предупреждения о целостности",
         "memoryWarningSnackbar": "Уведомление о нехватке памяти"
+      },
+      "projectorOffer": {
+        "rowTitle": "Для зрения нужна проекционная модель",
+        "download": "Загрузить",
+        "downloading": "Загрузка проекционной модели · {{progress}}%",
+        "a11yWithSize": "Загрузить проекционную модель, {{size}}"
       }
     },
     "modelSettings": {
@@ -1281,6 +1311,34 @@
       "unloadBoundTitle": "Выгрузить эту модель?",
       "unloadBoundBody": "Используется в этом чате. Он снова загрузится при отправке следующего сообщения.",
       "unloadBoundConfirm": "Выгрузить"
+    },
+    "localApiServer": {
+      "title": "Локальный API-сервер",
+      "enable": "Открыть доступ к загруженной модели",
+      "enableDescription": "Другие приложения смогут использовать загруженную модель через API, совместимый с OpenAI. Запросы встают в очередь вместе с вашими чатами.",
+      "starting": "Запуск…",
+      "url": "URL сервера",
+      "copyUrl": "Копировать URL",
+      "servedModel": "Доступна модель {{model}}",
+      "noModel": "Модель не загружена. Запросы будут возвращать ошибку, пока вы её не загрузите.",
+      "port": "Порт",
+      "portInvalid": "Укажите порт от 1024 до 65535",
+      "lan": "Разрешить доступ другим устройствам в сети",
+      "lanWarning": "Сервер доступен в любой сети, к которой подключён этот телефон: Wi-Fi, мобильный интернет, точка доступа и VPN. Установите API-ключ, чтобы ограничить, кто может им пользоваться.",
+      "notOnWifi": "Телефон не подключён к Wi-Fi, поэтому URL для сети не показан.",
+      "apiKey": "API-ключ",
+      "apiKeySet": "В запросах нужно передавать этот ключ",
+      "apiKeyNotSet": "Ключ не установлен: сервером может пользоваться любое приложение, у которого есть к нему доступ, кроме страниц в браузере.",
+      "setApiKey": "Установить ключ",
+      "clearApiKey": "Очистить ключ",
+      "apiKeyPlaceholder": "Введите API-ключ",
+      "stopToEdit": "Чтобы изменить эти настройки, выключите сервер.",
+      "errors": {
+        "portInUse": "Порт {{port}} уже занят. Выключите сервер и выберите другой порт.",
+        "listenFailed": "Не удалось запустить сервер. Выключите и снова включите его или выберите другой порт.",
+        "stoppedListening": "Сервер неожиданно остановился. Выключите и снова включите его.",
+        "keyUnavailable": "Не удалось прочитать API-ключ. Разблокируйте телефон, затем выключите и снова включите сервер."
+      }
     }
   },
   "storage": {
@@ -1404,7 +1462,8 @@
     "cameraErrorTitle": "Ошибка камеры",
     "cameraErrorMessage": "Не удалось сделать фото",
     "galleryErrorTitle": "Ошибка галереи",
-    "galleryErrorMessage": "Не удалось выбрать изображения"
+    "galleryErrorMessage": "Не удалось выбрать изображения",
+    "downloadNotTheModel": "Полученный файл — не файл модели. Проверьте подключение и попробуйте ещё раз."
   },
   "simulator": {
     "cameraNotAvailable": "Камера недоступна в симуляторе. Пожалуйста, используйте физическое устройство."
@@ -1491,7 +1550,21 @@
     "engineChipPhonon": "Phonon",
     "enginePhononTagline": "Быстрый запуск, мало ОЗУ. Только английский.",
     "enginePhononCredit": "Модель и голоса от Gradium (Apache-2.0), на основе Mimi от Kyutai.",
-    "engineTierNatural": "естественный английский"
+    "engineTierNatural": "естественный английский",
+    "systemNeedsInternet": "Нужен интернет",
+    "systemVoiceNumber": "Голос {{number}}",
+    "systemQualityEnhanced": "Улучшенный",
+    "systemOnDeviceSection": "На этом телефоне",
+    "systemLanguagesLabel": "Языки",
+    "systemGetMoreVoices": "Добавить голоса",
+    "systemNoVoicesForLanguage": "Для языка {{language}} на этом телефоне пока нет голосов.",
+    "systemIosSettingsHint": "Добавьте голоса в разделе Настройки > Универсальный доступ > Устный контент > Голоса.",
+    "systemLanguageSheetTitle": "Язык голоса",
+    "systemLanguageSearchPlaceholder": "Поиск языков",
+    "speakingNotificationTitle": "PocketPal говорит",
+    "speakingNotificationStop": "Остановить",
+    "speakingNotificationChannel": "Речь",
+    "systemIosReadAndSpeakHint": "Добавьте голоса в разделе Настройки > Универсальный доступ > Чтение вслух > Голоса."
   },
   "htmlPreview": {
     "defaultTitle": "Предпросмотр",
@@ -1625,7 +1698,7 @@
     "errorPermissionBlocked": "Доступ к микрофону заблокирован. Включите его в настройках.",
     "errorTranscribeFailed": "Не удалось распознать речь – попробуйте ещё раз.",
     "errorNotInstalled": "Загрузите голосовую модель, чтобы пользоваться голосовым вводом.",
-    "errorInsufficientMemory": "Недостаточно памяти для голосового ввода с этой моделью чата. Попробуйте модель поменьше.",
+    "errorInsufficientMemory": "Этой модели чата и голосовому вводу нужно больше памяти, чем есть на этом телефоне. Попробуйте модель поменьше.",
     "errorMicUnavailable": "Микрофон не отвечает. Попробуйте снова или выберите модель чата поменьше.",
     "errorTranscriptPartial": "Часть вашей речи не удалось распознать.",
     "openSettingsLabel": "Открыть настройки",
@@ -1680,7 +1753,6 @@
     "installedLabel": "Установлено",
     "voiceRowTitle": "Голос",
     "voiceRowReady": "{{voice}} · готов",
-    "voiceRowMissing": "Выберите естественный голос. Системный голос в голосовом режиме не работает.",
     "chooseVoiceCta": "Выбрать голос",
     "micNote": "Дальше мы запросим доступ к микрофону.",
     "micDenied": "Для голосового режима нужен доступ к микрофону.",
@@ -1688,7 +1760,7 @@
     "memoryTightTitle": "Память на пределе",
     "memoryTightBody": "В голосовом режиме одновременно загружены три модели. На этом телефоне это может работать медленно, а приложение может закрыться.",
     "memoryWontFitTitle": "Недостаточно памяти",
-    "memoryWontFitBody": "Распознавание речи не поместится в памяти вместе с этой моделью чата. Выберите модель поменьше, чтобы пользоваться голосовым режимом.",
+    "memoryWontFitBody": "Этим моделям нужно больше памяти, чем есть на этом телефоне. Выберите модель поменьше, чтобы пользоваться голосовым режимом.",
     "memoryChatRow": "Модель чата · {{name}}",
     "memorySttRowModel": "Распознавание речи · Whisper {{tier}}",
     "memoryVoiceRow": "Голос · {{name}}",
@@ -1704,6 +1776,7 @@
     "teaserKeepTyping": "Продолжить писать, бесплатно",
     "voiceRowFileMissing": "{{voice}} ещё не загружен. Нажмите Продолжить – и мы его загрузим.",
     "voiceRowFileFailed": "Не удалось загрузить {{voice}}. Подключитесь к интернету и попробуйте ещё раз.",
-    "memoryNeededOfTotal": "{{needed}} из {{total}} на этом телефоне"
+    "memoryNeededOfTotal": "{{needed}} из {{total}} на этом телефоне",
+    "voiceRowChoose": "Выберите голос для озвучивания ответов."
   }
 }

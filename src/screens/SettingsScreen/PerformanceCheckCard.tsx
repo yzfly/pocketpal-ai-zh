@@ -47,10 +47,16 @@ export const PerformanceCheckCard: React.FC = observer(() => {
       : devices.some(d => d.type === 'gpu')
         ? 'gpu'
         : 'cpu';
+    // 性能核：最高频率不低于全机最高频率 75% 的核心
+    const freqs = cpu?.cpuMaxFreqsKhz?.filter(f => f > 0) ?? [];
+    const maxFreq = Math.max(0, ...freqs);
     setProbe({
       band: memoryBand(total),
       cores: cpu?.cores ?? 0,
-      perfCores: cpu?.perfCoreCount,
+      perfCores:
+        freqs.length > 0
+          ? freqs.filter(f => f * 4 >= maxFreq * 3).length
+          : undefined,
       accel,
       rec,
     });

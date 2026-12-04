@@ -127,6 +127,133 @@ describe('ModelsScreen', () => {
     });
   });
 
+  describe('iOS backup exclusion of an imported model', () => {
+    const modelsRoot = `${RNFS.DocumentDirectoryPath}/models`;
+    const localDir = `${modelsRoot}/local`;
+    const target = `${localDir}/mockModelFile.gguf`;
+
+    let warn: jest.SpyInstance;
+    beforeEach(() => {
+      warn = jest.spyOn(console, 'warn');
+    });
+    afterEach(() => {
+      warn.mockRestore();
+      (RNFS.mkdir as jest.Mock).mockReset();
+    });
+
+    const importWith = async (localDirExists: boolean) => {
+      (pick as jest.Mock).mockResolvedValue([
+        {uri: '/mock/file/path', name: 'mockModelFile.gguf'},
+      ]);
+      (RNFS.exists as jest.Mock).mockImplementation(async (path: string) => {
+        if (path === target) {
+          return false;
+        }
+        if (path === localDir) {
+          return localDirExists;
+        }
+        return true;
+      });
+      const {getByTestId} = render(<ModelsScreen />);
+      fireEvent.press(getByTestId('fab-group'));
+      await waitFor(() =>
+        expect(
+          getByTestId('local-fab', {includeHiddenElements: true}),
+        ).toBeTruthy(),
+      );
+      await act(async () => {
+        fireEvent.press(
+          getByTestId('local-fab', {includeHiddenElements: true}),
+        );
+      });
+      await waitFor(() =>
+        expect(RNFS.copyFile).toHaveBeenCalledWith('/mock/file/path', target),
+      );
+    };
+
+    it.each([
+      ['does not exist yet', false],
+      ['already exists', true],
+    ])(
+      'flags the local models folder before the copy when it %s',
+      async (_state, localDirExists) => {
+        await importWith(localDirExists);
+
+        const mkdirMock = RNFS.mkdir as jest.Mock;
+        const flagged = mkdirMock.mock.calls
+          .map((call, i) => ({
+            path: call[0] as string,
+            excluded: call[1]?.NSURLIsExcludedFromBackupKey === true,
+            order: mkdirMock.mock.invocationCallOrder[i],
+          }))
+          .filter(
+            ({path, excluded}) =>
+              excluded &&
+              path.startsWith(modelsRoot) &&
+              (localDir === path || localDir.startsWith(`${path}/`)),
+          );
+        expect(flagged).not.toHaveLength(0);
+        const copyOrder = (RNFS.copyFile as jest.Mock).mock
+          .invocationCallOrder[0];
+        expect(Math.min(...flagged.map(f => f.order))).toBeLessThan(copyOrder);
+      },
+    );
+
+    it('still imports when the folder flag cannot be set', async () => {
+      warn.mockImplementation(() => {});
+      (RNFS.mkdir as jest.Mock).mockImplementation(async (_path, opts) => {
+        if (opts?.NSURLIsExcludedFromBackupKey) {
+          throw new Error('flag refused');
+        }
+      });
+
+      await importWith(true);
+
+      await waitFor(() =>
+        expect(modelStore.addLocalModel).toHaveBeenCalledWith(target),
+      );
+      expect(warn).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({message: 'flag refused'}),
+      );
+    });
+  });
+
+  describe('picked file name', () => {
+    const localDir = `${RNFS.DocumentDirectoryPath}/models/local`;
+
+    const copyTarget = async (name: string, uri = '/mock/file/path') => {
+      (pick as jest.Mock).mockResolvedValue([{uri, name}]);
+      (RNFS.exists as jest.Mock).mockResolvedValue(false);
+      const {getByTestId} = render(<ModelsScreen />);
+      fireEvent.press(getByTestId('fab-group'));
+      await act(async () => {
+        fireEvent.press(
+          getByTestId('local-fab', {includeHiddenElements: true}),
+        );
+      });
+      await waitFor(() => expect(RNFS.copyFile).toHaveBeenCalled());
+      return (RNFS.copyFile as jest.Mock).mock.calls[0][1] as string;
+    };
+
+    it.each([
+      ['..', undefined],
+      ['../x.gguf', undefined],
+      ['/etc/hosts', undefined],
+      ['file:///data/local/tmp/x', undefined],
+      ['', 'file:///mock/dir/'],
+      ['a\u0000b.gguf', undefined],
+    ])('name %j falls back to file_<uuid>', async (name, uri) => {
+      expect(await copyTarget(name, uri)).toMatch(
+        new RegExp(`^${localDir}/file_[^/]+$`),
+      );
+    });
+
+    it.each(['x.gguf', 'a\\b.gguf'])('keeps the name %j', async name => {
+      expect(await copyTarget(name)).toBe(`${localDir}/${name}`);
+    });
+  });
+
   it('shows a confirmation alert if file already exists and replaces it', async () => {
     (RNFS.exists as jest.Mock).mockResolvedValue(true);
     (pick as jest.Mock).mockResolvedValue([

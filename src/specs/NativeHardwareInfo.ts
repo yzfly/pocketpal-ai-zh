@@ -19,8 +19,9 @@ export interface CPUInfo {
   socModel?: string;
   hardware?: string;
   maxFreqMhz?: number;
-  /** 中文版：性能核数量（排除明显偏慢的小核簇），Android only. */
-  perfCoreCount?: number;
+  // Android, per core 0..min(cores, 16)-1; 0 where the node is missing
+  cpuMaxFreqsKhz?: number[];
+  cpuCapacities?: number[];
 }
 
 export interface GPUInfo {

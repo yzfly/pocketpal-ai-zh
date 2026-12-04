@@ -61,9 +61,10 @@ import {
 import type {UndoneSend} from '../../hooks/useChatSession';
 import type {VoiceEntryActions} from '../../hooks/useVoiceMode';
 
+import {finiteNumber} from '../../utils/finite';
 import {openMicSettings} from '../../utils/asrMicPermission';
 import type {AsrErrorKind} from '../../services/asr';
-import {MessageType, User} from '../../utils/types';
+import {MessageType, PressPointEvent, User} from '../../utils/types';
 import {Pal} from '../../types/pal';
 import {
   calculateChatMessages,
@@ -102,9 +103,6 @@ import {
   RefreshIcon,
   ShareIcon,
 } from '../../assets/icons';
-
-/** 长按菜单距屏幕左右边缘的距离 */
-const MENU_EDGE_INSET = 16;
 
 type MenuItem = {
   label: string;
@@ -257,7 +255,6 @@ export const ChatView = observer(
     isStreaming = false,
     messages,
     onEndReached,
-    onMessageLongPress: externalOnMessageLongPress,
     onMessagePress,
     activePal,
     onPalSettingsSelect,
@@ -713,27 +710,22 @@ export const ChatView = observer(
       [disableImageGallery, handleImagePress, onMessagePress],
     );
 
-    const handleMessageLongPress = React.useCallback(
-      (message: MessageType.Any, event: any) => {
+    const openMessageMenu = React.useCallback(
+      (message: MessageType.Any, event: PressPointEvent) => {
         if (message.type !== 'text' && message.type !== 'assistant_turn') {
-          externalOnMessageLongPress?.(message);
           return;
         }
 
-        // 菜单横向贴着消息所在的一侧（助手靠左、自己靠右），纵向跟随手指。
-        // 直接用手指的横坐标时，在屏幕中间长按会让较宽的中文菜单被翻到
-        // 屏幕左边缘之外，图标和前几个字被裁掉。
-        const {pageY} = event.nativeEvent;
-        const isOwnMessage = message.author.id === user.id;
-        setMenuPosition({
-          x: isOwnMessage ? size.width - MENU_EDGE_INSET : MENU_EDGE_INSET,
-          y: pageY,
-        });
+        const x = finiteNumber(event.nativeEvent?.pageX);
+        const y = finiteNumber(event.nativeEvent?.pageY);
+        if (x === undefined || y === undefined) {
+          return;
+        }
+        setMenuPosition({x, y});
         setSelectedMessage(message);
         setMenuVisible(true);
-        externalOnMessageLongPress?.(message);
       },
-      [externalOnMessageLongPress, size.width, user.id],
+      [],
     );
 
     const handleMenuDismiss = React.useCallback(() => {
@@ -822,8 +814,10 @@ export const ChatView = observer(
         modelStore.activeModelId !== undefined && !isStopping && !voiceModeOpen;
       const models = modelStore.availableModels || [];
 
-      const baseItems: MenuItem[] = [
-        {
+      const baseItems: MenuItem[] = [];
+
+      if (isAuthor || !selectedMessage.metadata?.copyable) {
+        baseItems.push({
           label: copyLabel,
           onPress: () => {
             handleCopy(selectedMessage);
@@ -831,8 +825,8 @@ export const ChatView = observer(
           },
           icon: () => <CopyIcon stroke={theme.colors.primary} />,
           disabled: false,
-        },
-      ];
+        });
+      }
 
       if (!isAuthor && canShareAsImage()) {
         baseItems.push({
@@ -1032,7 +1026,7 @@ export const ChatView = observer(
                   : false,
                 message,
                 messageWidth,
-                onMessageLongPress: handleMessageLongPress,
+                onMessageMenuPress: openMessageMenu,
                 onMessagePress: handleMessagePress,
                 onPreviewDataFetched,
                 renderBubble,
@@ -1053,7 +1047,7 @@ export const ChatView = observer(
       },
       [
         enableAnimation,
-        handleMessageLongPress,
+        openMessageMenu,
         handleMessagePress,
         onPreviewDataFetched,
         renderBubble,

@@ -2,6 +2,8 @@ import {Platform} from 'react-native';
 
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import Speech, {TTSEngine} from '@pocketpalai/react-native-speech';
+import {chineseToKokoroPhonemes} from '@pocketpalai/react-native-speech/zh';
+import {registerKokoroG2P} from '@pocketpalai/react-native-speech/lib/module/engines/kokoro/languageG2P';
 
 import {applyHfMirror} from '../../../../config';
 import {
@@ -47,6 +49,15 @@ const phonemizeZh = (text: string, en: EnPhonemize): Promise<string> => {
   return zhPhonemize(getZhG2P(), text, en);
 };
 
+// 语音库按语言只登记一个中文音素化函数，而两个 Kokoro 模型的音素不同：
+// v1.1-zh（本引擎）用注音式音素，v1.0（英文 Kokoro 里的中文声音）用库自带
+// 的拼音转 IPA。按当前加载的引擎分派。
+registerKokoroG2P('zh', (text, en) =>
+  ttsRuntime.getActiveEngineId() === 'kokoroZh'
+    ? phonemizeZh(text, en)
+    : chineseToKokoroPhonemes(text, en),
+);
+
 /** 预热：解析词典、初始化拼音表（手机上约 2 秒），失败不影响朗读。 */
 const warmUpZhG2P = () => {
   try {
@@ -60,7 +71,7 @@ const warmUpZhG2P = () => {
  * 口袋AI：Kokoro 中文引擎（Kokoro-82M v1.1-zh，FP32 ONNX）。
  *
  * 推理沿用库里的 Kokoro 引擎；中文音素化由本应用的 misaki 移植
- * （src/services/tts/zh）通过补丁里的 `zhPhonemize` 配置注入，夹杂的
+ * （src/services/tts/zh）登记为语音库的中文音素化函数，夹杂的
  * 英文仍走库自带的英文音素化，所以也要下载英文 IPA 词典。
  * 安装流程与英文 Kokoro 相同：核心文件全有或全无，声音尽量下载。
  */
@@ -213,7 +224,6 @@ export class KokoroZhEngine implements NeuralEngine {
       executionProviders: ['cpu'],
       // 中文一个字约 2~3 个音素，块要比英文小，才不超出模型 510 的上限
       maxChunkSize: 100,
-      zhPhonemize: phonemizeZh,
       silentMode: 'obey',
       ducking: true,
     });

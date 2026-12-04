@@ -57,8 +57,9 @@ export class ASRStore {
 
   // Persisted: the in-use tier, shared by dictation and voice mode.
   selectedTier: AsrTier = ASR_DEFAULT_TIER;
-  // Persisted: the language whisper detected on the first transcription,
-  // passed on every later one. null = detect on the next transcription.
+  // Persisted: the language whisper detected in the first dictation segment
+  // that passes energyVad, passed on every later decode, dictation and voice
+  // mode. null = auto-detect.
   spokenLanguage: string | null = null;
   // 口袋AI：用户手选的识别语言（whisper 语言码、'zh-Hant' 繁体中文或 'auto'）。
   // null = 跟随默认：简体界面默认简体中文，繁体界面默认繁体中文，其他自动检测。

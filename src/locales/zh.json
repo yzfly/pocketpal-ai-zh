@@ -51,34 +51,6 @@
     }
   },
   "settings": {
-    "localApiServer": {
-      "title": "本机 API 服务",
-      "enable": "对外提供已加载的模型",
-      "enableDescription": "让其他 App 通过 OpenAI 兼容接口使用当前加载的模型。请求会和你的聊天排队进行。",
-      "starting": "正在启动…",
-      "url": "服务地址",
-      "copyUrl": "复制地址",
-      "servedModel": "正在提供 {{model}}",
-      "noModel": "还没有加载模型，加载之前请求都会失败。",
-      "port": "端口",
-      "portInvalid": "请使用 1024 到 65535 之间的端口",
-      "lan": "允许同一网络的其他设备访问",
-      "lanWarning": "开启后，这台手机所在的所有网络（Wi-Fi、移动数据、热点和 VPN）都能访问此服务。建议设置 API 密钥限制访问。",
-      "notOnWifi": "未连接 Wi-Fi，因此不显示局域网地址。",
-      "apiKey": "API 密钥",
-      "apiKeySet": "请求必须携带此密钥",
-      "apiKeyNotSet": "未设置密钥：除浏览器网页外，能连上此服务的任何 App 都能使用。",
-      "setApiKey": "设置密钥",
-      "clearApiKey": "清除密钥",
-      "apiKeyPlaceholder": "输入 API 密钥",
-      "stopToEdit": "先关闭服务才能修改这些设置。",
-      "errors": {
-        "portInUse": "端口 {{port}} 已被占用。请关闭服务后换一个端口。",
-        "listenFailed": "服务无法启动。请关闭再打开，或换一个端口。",
-        "stoppedListening": "服务意外停止。请关闭再打开。",
-        "keyUnavailable": "无法读取 API 密钥。请先解锁手机，再关闭并重新打开服务。"
-      }
-    },
     "modelInitializationSettings": "模型初始化设置",
     "metal": "Metal",
     "metalDescription": "Apple 的硬件加速 API。",
@@ -94,7 +66,6 @@
     "deviceSelectionIOS": "设备（Metal）",
     "deviceSelectionIOSDescription": "选择 Metal GPU 或仅 CPU 模式",
     "deviceSelectionAndroidDescription": "选择计算设备（CPU、GPU 或 Hexagon NPU）",
-    "npuFallbackNotice": "本机 NPU 加载失败，已自动改用 CPU。如需重试，可重新选择 NPU。",
     "cpuOnlyNoAccelerators": "仅 CPU - 未检测到硬件加速器",
     "contextSize": "上下文长度",
     "contextSizePlaceholder": "输入上下文长度（最小{{minContextSize}}）",
@@ -281,24 +252,10 @@
       "unloadBoundBody": "当前聊天正在使用它，发送下一条消息时会重新加载。",
       "unloadBoundConfirm": "停用"
     },
-    "perfCheck": {
-      "title": "性能自检",
-      "subtitle": "已按这台手机的内存和处理器自动调好参数，避免卡顿和内存不足闪退。",
-      "device": "本机：内存 {{memory}} · {{cores}} 核（性能核 {{perfCores}}）· {{accel}}",
-      "recommended": "推荐：上下文 {{ctx}} · 批大小 {{batch}} · {{threads}} 线程",
-      "accel": {
-        "npu": "NPU 加速",
-        "gpu": "GPU 加速",
-        "cpu": "仅 CPU"
-      },
-      "apply": "应用推荐设置",
-      "applied": "已使用推荐设置",
-      "steppedDown": "上次加载模型时 App 被系统关闭，已自动调低上下文和批大小。点下方按钮可恢复推荐值。"
-    },
     "account": {
+      "title": "账号",
       "showPassword": "显示密码",
       "hidePassword": "隐藏密码",
-      "title": "账号",
       "subtitle": "可选。不登录也能完整离线使用。",
       "signedInAs": "已登录：{{email}}",
       "signIn": "登录",
@@ -317,6 +274,49 @@
       "signedUp": "注册成功",
       "confirmPassword": "确认密码",
       "passwordMismatch": "两次输入的密码不一致"
+    },
+    "localApiServer": {
+      "title": "本机 API 服务",
+      "enable": "对外提供已加载的模型",
+      "enableDescription": "让其他 App 通过 OpenAI 兼容接口使用当前加载的模型。请求会和你的聊天排队进行。",
+      "starting": "正在启动…",
+      "url": "服务地址",
+      "copyUrl": "复制地址",
+      "servedModel": "正在提供 {{model}}",
+      "noModel": "还没有加载模型，加载之前请求都会失败。",
+      "port": "端口",
+      "portInvalid": "请使用 1024 到 65535 之间的端口",
+      "lan": "允许同一网络的其他设备访问",
+      "lanWarning": "开启后，这台手机所在的所有网络（Wi-Fi、移动数据、热点和 VPN）都能访问此服务。建议设置 API 密钥限制访问。",
+      "notOnWifi": "未连接 Wi-Fi，因此不显示局域网地址。",
+      "apiKey": "API 密钥",
+      "apiKeySet": "请求必须携带此密钥",
+      "apiKeyNotSet": "未设置密钥：除浏览器网页外，能连上此服务的任何 App 都能使用。",
+      "setApiKey": "设置密钥",
+      "clearApiKey": "清除密钥",
+      "apiKeyPlaceholder": "输入 API 密钥",
+      "stopToEdit": "先关闭服务才能修改这些设置。",
+      "errors": {
+        "portInUse": "端口 {{port}} 已被占用。请关闭服务后换一个端口。",
+        "listenFailed": "服务无法启动。请关闭再打开，或换一个端口。",
+        "stoppedListening": "服务意外停止。请关闭再打开。",
+        "keyUnavailable": "无法读取 API 密钥。请先解锁手机，再关闭并重新打开服务。"
+      }
+    },
+    "npuFallbackNotice": "本机 NPU 加载失败，已自动改用 CPU。如需重试，可重新选择 NPU。",
+    "perfCheck": {
+      "title": "性能自检",
+      "subtitle": "已按这台手机的内存和处理器自动调好参数，避免卡顿和内存不足闪退。",
+      "device": "本机：内存 {{memory}} · {{cores}} 核（性能核 {{perfCores}}）· {{accel}}",
+      "recommended": "推荐：上下文 {{ctx}} · 批大小 {{batch}} · {{threads}} 线程",
+      "accel": {
+        "npu": "NPU 加速",
+        "gpu": "GPU 加速",
+        "cpu": "仅 CPU"
+      },
+      "apply": "应用推荐设置",
+      "applied": "已使用推荐设置",
+      "steppedDown": "上次加载模型时 App 被系统关闭，已自动调低上下文和批大小。点下方按钮可恢复推荐值。"
     },
     "useHfMirror": "HF 镜像加速",
     "useHfMirrorDescription": "通过 hf-mirror.com 镜像下载模型（适用于无法直连 huggingface.co 的网络）。开启期间 HF 令牌不会发给镜像；如需用令牌下载受限模型，请先关闭镜像。",
@@ -427,8 +427,8 @@
       "label": "基础聊天模板:"
     },
     "details": {
-      "trending": "热门",
-      "title": "可用 GGUF 文件"
+      "title": "可用 GGUF 文件",
+      "trending": "热门"
     },
     "modelFile": {
       "alerts": {
@@ -467,7 +467,6 @@
     "search": {
       "noResults": "找不到模型",
       "loadingMore": "加载中...",
-      "sheetTitle": "搜索模型",
       "searchPlaceholder": "搜索 Hugging Face 模型",
       "modelUpdatedLong": "{{time}}前更新",
       "modelUpdatedShort": "{{time}}前",
@@ -486,15 +485,10 @@
         "sortRecent": "最近更新",
         "sortLikes": "点赞数"
       },
+      "sheetTitle": "搜索模型",
       "detailsTitle": "模型详情"
     },
     "modelCard": {
-      "projectorOffer": {
-        "rowTitle": "看图还需要下载看图组件",
-        "download": "下载",
-        "downloading": "正在下载看图组件 · {{progress}}%",
-        "a11yWithSize": "下载看图组件，{{size}}"
-      },
       "alerts": {
         "deleteTitle": "删除模型",
         "deleteMessage": "您确定要删除此已下载的模型吗？",
@@ -502,18 +496,17 @@
         "removeMessage": "您确定要从列表中删除此模型吗？"
       },
       "buttons": {
-        "settingsMenu": "参数设置",
-        "more": "更多操作",
-        "loadA11y": "加载模型",
-        "offloadA11y": "停用模型（释放内存，文件保留）",
         "settings": "设置",
         "download": "下载",
         "remove": "删除",
         "load": "加载",
-        "offload": "停用"
+        "offload": "停用",
+        "settingsMenu": "参数设置",
+        "more": "更多操作",
+        "loadA11y": "加载模型",
+        "offloadA11y": "停用模型（释放内存，文件保留）"
       },
       "labels": {
-        "inUse": "使用中",
         "skills": "技能: ",
         "vision": "看图",
         "capabilities": "功能。",
@@ -527,7 +520,8 @@
         "visionSupported": "支持",
         "visionNotSupported": "不支持",
         "visionUnknown": "未知",
-        "draftOnlyReason": "仅草稿模型。请在“设置 → 推测解码”中选择它。"
+        "draftOnlyReason": "仅草稿模型。请在“设置 → 推测解码”中选择它。",
+        "inUse": "使用中"
       },
       "accessibility": {
         "expandDetails": "展开详情",
@@ -546,6 +540,12 @@
         "memoryWarningButton": "显示内存警告详情",
         "integrityWarningButton": "显示完整性警告详情",
         "memoryWarningSnackbar": "内存警告通知"
+      },
+      "projectorOffer": {
+        "rowTitle": "看图还需要下载看图组件",
+        "download": "下载",
+        "downloading": "正在下载看图组件 · {{progress}}%",
+        "a11yWithSize": "下载看图组件，{{size}}"
       },
       "tech": {
         "details": "详情",
@@ -576,14 +576,14 @@
     },
     "modelSettings": {
       "template": {
-        "defaultPreview": "模型自带",
         "label": "聊天模板",
         "editButton": "编辑",
         "dialogTitle": "编辑聊天模板",
         "note1": "注意：更改模板可能会同时更改 BOS、EOS 和系统提示词。",
         "note2": "使用 Nunjucks 语法；留空则使用模型自带模板。",
         "placeholder": "在此输入聊天模板...",
-        "closeButton": "关闭"
+        "closeButton": "关闭",
+        "defaultPreview": "模型自带"
       },
       "stopWords": {
         "label": "停止词",
@@ -756,8 +756,6 @@
       "reasoning": "思考"
     },
     "chatEmptyPlaceholder": {
-      "readyDescription": "离线运行，对话只留在这台手机里。",
-      "readyTitle": "{{name}} 已就绪",
       "noModelsTitle": "没有可用的模型",
       "noModelsDescription": "需要下载一个模型，才能与口袋AI开始聊天",
       "noModelsButton": "下载模型",
@@ -767,6 +765,8 @@
       "loading": "加载中...",
       "gettingReadyTitle": "{{name}} 正在准备中",
       "gettingReadyDescription": "我们会在您的助手可以开始聊天时通知您，点击顶部的横幅可以查看进度。",
+      "readyDescription": "离线运行，对话只留在这台手机里。",
+      "readyTitle": "{{name}} 已就绪",
       "starterPrompts": [
         "你能帮我做些什么？",
         "帮我写一条请假消息，语气礼貌一点",
@@ -1108,13 +1108,6 @@
       "accessibilityLabel": "发送"
     },
     "systemPromptSection": {
-      "template": {
-        "modeTitle": "模板模式",
-        "label": "模板（高级）",
-        "sublabel": "直接编辑原始模板，{{parameter}} 这类占位会换成上面填写的内容",
-        "placeholder": "你是 {{role}}，身处 {{setting}}……",
-        "emptyPreview": "填写上面的内容后，这里会显示最终提示词……"
-      },
       "sectionTitle": "系统提示词",
       "useAIPrompt": "使用 AI 生成系统提示词",
       "modelSelector": {
@@ -1141,10 +1134,16 @@
       "warnings": {
         "promptChanged": "系统提示词已手动更改"
       },
-      "generationBusy": "回复还在生成中，完成后再试。"
+      "generationBusy": "回复还在生成中，完成后再试。",
+      "template": {
+        "modeTitle": "模板模式",
+        "label": "模板（高级）",
+        "sublabel": "直接编辑原始模板，{{parameter}} 这类占位会换成上面填写的内容",
+        "placeholder": "你是 {{role}}，身处 {{setting}}……",
+        "emptyPreview": "填写上面的内容后，这里会显示最终提示词……"
+      }
     },
     "sidebarContent": {
-      "brandTagline": "本地运行 · 数据不出手机",
       "menuItems": {
         "chat": "聊天",
         "models": "模型",
@@ -1180,7 +1179,8 @@
         "pinned": "已置顶"
       },
       "pin": "置顶",
-      "unpin": "取消置顶"
+      "unpin": "取消置顶",
+      "brandTagline": "本地运行 · 数据不出手机"
     },
     "usageStats": {
       "tooltip": {
@@ -1243,16 +1243,36 @@
       "resetToServerDefault": "服务器默认值：{{value}} · 重置",
       "resetToServerDefaultAccessibilityLabel": "将 {{name}} 重置为服务器默认值 {{value}}"
     },
+    "messageMenuButton": {
+      "accessibilityLabel": "更多操作",
+      "openMenuAction": "打开消息菜单"
+    },
+    "markdownView": {
+      "selectionMenu": {
+        "copy": "复制",
+        "copyAsMarkdown": "复制为 Markdown",
+        "copyImageUrl": "复制图片 URL",
+        "copyImageUrls": "复制 {{count}} 个图片 URL"
+      },
+      "accessibility": {
+        "bulletPoint": "项目符号",
+        "nestedBulletPoint": "嵌套项目符号",
+        "orderedItem": "列表项 {{n}}",
+        "nestedOrderedItem": "嵌套列表项 {{n}}",
+        "quote": "引用块",
+        "nestedQuote": "嵌套引用块",
+        "tableRow": "第 {{n}} 行：{{content}}",
+        "rotorHeadings": "标题",
+        "rotorLinks": "链接",
+        "rotorImages": "图像"
+      }
+    },
     "colorSection": {
       "title": "颜色",
       "option": "颜色 {{index}}"
     }
   },
   "palsScreen": {
-    "moreActions": "更多操作",
-    "sharePal": "分享",
-    "startChatError": "无法开始聊天，请重试。",
-    "shareError": "分享失败，请重试。",
     "systemPrompt": "系统提示词",
     "videoAnalysis": "视频分析",
     "videoAnalysisDescription": "这是一个基于视频的 AI 助手，可以对来自设备摄像头的视频流提供实时评论。",
@@ -1300,6 +1320,10 @@
       "rating": "评分最高",
       "popular": "最受欢迎"
     },
+    "moreActions": "更多操作",
+    "sharePal": "分享",
+    "startChatError": "无法开始聊天，请重试。",
+    "shareError": "分享失败，请重试。",
     "emptyState": "还没有助手。\n点下方 + 新建一个。"
   },
   "validation": {
@@ -1591,7 +1615,8 @@
     "cameraErrorTitle": "摄像头错误",
     "cameraErrorMessage": "拍照失败",
     "galleryErrorTitle": "图库错误",
-    "galleryErrorMessage": "选择图片失败"
+    "galleryErrorMessage": "选择图片失败",
+    "downloadNotTheModel": "收到的文件不是模型文件，请检查网络连接并重试。"
   },
   "simulator": {
     "cameraNotAvailable": "模拟器无法调用相机，请使用实体设备运行。"
@@ -1679,6 +1704,20 @@
     "enginePhononTagline": "启动快、内存占用小、仅支持英语。",
     "enginePhononCredit": "模型与语音由 Gradium 提供（Apache-2.0），基于 Kyutai 的 Mimi 构建。",
     "engineTierNatural": "英语 · 自然",
+    "systemNeedsInternet": "需联网",
+    "systemVoiceNumber": "语音 {{number}}",
+    "systemQualityEnhanced": "增强",
+    "systemOnDeviceSection": "这部手机上的语音",
+    "systemLanguagesLabel": "语言",
+    "systemGetMoreVoices": "获取更多语音",
+    "systemNoVoicesForLanguage": "这部手机上还没有{{language}}语音。",
+    "systemIosSettingsHint": "添加语音：设置 > 辅助功能 > 朗读内容 > 声音。",
+    "systemLanguageSheetTitle": "语音语言",
+    "systemLanguageSearchPlaceholder": "搜索语言",
+    "speakingNotificationTitle": "口袋AI 正在朗读",
+    "speakingNotificationStop": "停止",
+    "speakingNotificationChannel": "朗读",
+    "systemIosReadAndSpeakHint": "添加语音：设置 > 辅助功能 > 阅读与朗读 > 声音。",
     "engineChipKokoroZh": "Kokoro 中文",
     "engineKokoroZhTagline": "自然的普通话声音，回复里夹的英文也能读，完全在手机上运行。",
     "engineTierChinese": "中文 · 推荐"
@@ -1692,7 +1731,6 @@
     "openFullscreen": "全屏打开：{{title}}"
   },
   "onboarding": {
-    "stepLabel": "第 {{current}} 步，共 {{total}} 步",
     "back": "返回",
     "skip": "跳过",
     "skipForNow": "暂时跳过",
@@ -1790,7 +1828,8 @@
           "body": "写作助手帮您写作：提供措辞建议、找准节奏，并保持您独有的语气。"
         }
       }
-    }
+    },
+    "stepLabel": "第 {{current}} 步，共 {{total}} 步"
   },
   "downloadBanner": {
     "titleByPal": "{{name}} 正在下载",
@@ -1811,12 +1850,10 @@
     "unsupportedDeviceHelper": "此设备低于推荐配置，语音输入可能较慢或无法正常使用。",
     "spokenLanguageLabel": "说话语言",
     "spokenLanguageAuto": "自动检测",
-    "spokenLanguageHint": "选定说话语言，识别更快更准",
     "spokenLanguageDetected": "已自动检测：{{language}}",
     "resetLanguageCta": "重置",
     "recordingLanguageAuto": "语言：自动",
     "recordingLanguage": "语言：{{code}}（点击可重置）",
-    "recordingLanguageFixed": "语言：{{language}}",
     "waitingForChatLabel": "将在回复结束后转写…",
     "tierSizeLabel": "{{sizeMb}} MB",
     "installCta": "下载",
@@ -1827,7 +1864,7 @@
     "errorPermissionBlocked": "麦克风权限已被禁用，请在“设置”中开启。",
     "errorTranscribeFailed": "转写失败，请重试。",
     "errorNotInstalled": "请先下载语音模型，才能使用语音输入。",
-    "errorInsufficientMemory": "内存不足，无法在当前聊天模型下使用语音输入，请试试更小的模型。",
+    "errorInsufficientMemory": "此聊天模型和语音输入所需的内存超出了这部手机的容量。请试试更小的模型。",
     "errorMicUnavailable": "麦克风没有响应，请重试，或换用更小的聊天模型。",
     "errorTranscriptPartial": "部分语音内容未能转写。",
     "openSettingsLabel": "打开设置",
@@ -1845,7 +1882,9 @@
     "modelSectionHelper": "语音输入和免提语音都会使用它。",
     "memoryAlertTitle": "内存紧张",
     "memoryAlertBody": "除了当前聊天模型，语音输入还需要额外内存。可能会很慢，App 也可能闪退。",
-    "memoryAlertTryAnyway": "仍要试试"
+    "memoryAlertTryAnyway": "仍要试试",
+    "spokenLanguageHint": "选定说话语言，识别更快更准",
+    "recordingLanguageFixed": "语言：{{language}}"
   },
   "voiceMode": {
     "settingTitle": "免提语音",
@@ -1882,7 +1921,6 @@
     "installedLabel": "已安装",
     "voiceRowTitle": "语音",
     "voiceRowReady": "{{voice}} · 已就绪",
-    "voiceRowMissing": "请选择一个自然语音，系统语音无法在语音模式中朗读。",
     "chooseVoiceCta": "选择语音",
     "micNote": "下一步我们会请求麦克风权限。",
     "micDenied": "语音模式需要麦克风权限。",
@@ -1890,7 +1928,7 @@
     "memoryTightTitle": "内存紧张",
     "memoryTightBody": "语音模式会同时加载三个模型。在这部手机上可能会很慢，App 也可能闪退。",
     "memoryWontFitTitle": "内存不足",
-    "memoryWontFitBody": "语音识别无法与当前聊天模型一起装入内存。请选择更小的模型以使用语音模式。",
+    "memoryWontFitBody": "这些模型所需的内存超出了这部手机的容量。请选择更小的模型以使用语音模式。",
     "memoryChatRow": "聊天模型 · {{name}}",
     "memorySttRowModel": "语音识别 · Whisper {{tier}}",
     "memoryVoiceRow": "语音 · {{name}}",
@@ -1903,9 +1941,10 @@
     "teaserTitle": "语音对话",
     "teaserBody": "免提对话，它会朗读回答。",
     "teaserGetPlus": "开启",
-    "teaserKeepTyping": "继续打字，免费",
+    "teaserKeepTyping": "继续免费打字",
     "voiceRowFileMissing": "{{voice}} 还没有下载，点击“继续”即可下载。",
     "voiceRowFileFailed": "无法下载 {{voice}}，请连接网络后重试。",
-    "memoryNeededOfTotal": "{{needed}} / {{total}}（这部手机）"
+    "memoryNeededOfTotal": "{{needed}}，这部手机共 {{total}}",
+    "voiceRowChoose": "选择用于朗读回复的语音。"
   }
 }

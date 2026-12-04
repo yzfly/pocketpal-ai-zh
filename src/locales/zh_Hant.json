@@ -324,8 +324,6 @@
       "attachmentButtonAccessibilityLabel": "發送媒體"
     },
     "chatEmptyPlaceholder": {
-      "readyDescription": "離線執行，對話只留在這支手機裡。",
-      "readyTitle": "{{name}} 已就緒",
       "noModelsTitle": "無可用模型",
       "noModelsDescription": "下載模型後即可開始使用口袋AI進行聊天",
       "noModelsButton": "下載模型",
@@ -335,6 +333,8 @@
       "loading": "正在載入...",
       "gettingReadyTitle": "{{name}} 正在準備中",
       "gettingReadyDescription": "我們會在您的夥伴可以開始聊天時立即通知您。點擊上方的橫幅可查看目前的進度。",
+      "readyDescription": "離線執行，對話只留在這支手機裡。",
+      "readyTitle": "{{name}} 已就緒",
       "starterPrompts": [
         "你能幫我做些什麼？",
         "幫我寫一則請假訊息，語氣禮貌一點",
@@ -405,7 +405,6 @@
       "defaultTitle": "聊天"
     },
     "sidebarContent": {
-      "brandTagline": "本機運行 · 資料不出手機",
       "dateGroups": {
         "older": "較舊",
         "lastMonth": "上個月",
@@ -441,16 +440,10 @@
       "exportError": "匯出聊天會話失敗。請再試一次。",
       "bulkExportError": "匯出聊天會話失敗。請再試一次。",
       "pin": "釘選",
-      "unpin": "取消釘選"
+      "unpin": "取消釘選",
+      "brandTagline": "本機運行 · 資料不出手機"
     },
     "systemPromptSection": {
-      "template": {
-        "modeTitle": "範本模式",
-        "label": "範本（進階）",
-        "sublabel": "直接編輯原始範本，{{parameter}} 這類佔位會換成上方填寫的內容",
-        "placeholder": "你是 {{role}}，身處 {{setting}}……",
-        "emptyPreview": "填寫上方內容後，這裡會顯示最終提示詞……"
-      },
       "warnings": {
         "promptChanged": "系統提示詞已手動更改"
       },
@@ -477,7 +470,14 @@
         "label": "目的與情境",
         "placeholder": "請描述這個助手的角色、目的或情境…"
       },
-      "generationBusy": "回覆仍在執行中。請在完成後再試一次。"
+      "generationBusy": "回覆仍在執行中。請在完成後再試一次。",
+      "template": {
+        "modeTitle": "範本模式",
+        "label": "範本（進階）",
+        "sublabel": "直接編輯原始範本，{{parameter}} 這類佔位會換成上方填寫的內容",
+        "placeholder": "你是 {{role}}，身處 {{setting}}……",
+        "emptyPreview": "填寫上方內容後，這裡會顯示最終提示詞……"
+      }
     },
     "chatPalModelPickerSheet": {
       "palsTab": "助手",
@@ -834,6 +834,30 @@
       "resetToServerDefault": "伺服器預設值：{{value}} · 重置",
       "resetToServerDefaultAccessibilityLabel": "將 {{name}} 重置為伺服器預設值，{{value}}"
     },
+    "messageMenuButton": {
+      "accessibilityLabel": "更多操作",
+      "openMenuAction": "開啟訊息選單"
+    },
+    "markdownView": {
+      "selectionMenu": {
+        "copy": "複製",
+        "copyAsMarkdown": "複製為 Markdown",
+        "copyImageUrl": "複製圖片網址",
+        "copyImageUrls": "複製 {{count}} 個圖片網址"
+      },
+      "accessibility": {
+        "bulletPoint": "項目符號",
+        "nestedBulletPoint": "巢狀項目符號",
+        "orderedItem": "列表項目 {{n}}",
+        "nestedOrderedItem": "巢狀列表項目 {{n}}",
+        "quote": "引述",
+        "nestedQuote": "巢狀引述",
+        "tableRow": "第 {{n}} 列：{{content}}",
+        "rotorHeadings": "標題",
+        "rotorLinks": "連結",
+        "rotorImages": "圖片"
+      }
+    },
     "colorSection": {
       "title": "顏色",
       "option": "顏色 {{index}}"
@@ -937,8 +961,8 @@
       "label": "基本聊天範本："
     },
     "details": {
-      "trending": "熱門",
-      "title": "可用的 GGUF 檔案"
+      "title": "可用的 GGUF 檔案",
+      "trending": "熱門"
     },
     "modelFile": {
       "alerts": {
@@ -977,7 +1001,6 @@
     "search": {
       "noResults": "未找到模型",
       "loadingMore": "正在載入更多…",
-      "sheetTitle": "搜尋模型",
       "searchPlaceholder": "搜尋 Hugging Face 模型",
       "modelUpdatedLong": "{{time}}前更新",
       "modelUpdatedShort": "{{time}}前",
@@ -996,15 +1019,10 @@
         "sortRecent": "最近更新",
         "sortLikes": "最受歡迎"
       },
+      "sheetTitle": "搜尋模型",
       "detailsTitle": "模型詳情"
     },
     "modelCard": {
-      "projectorOffer": {
-        "rowTitle": "看圖還需要下載看圖元件",
-        "download": "下載",
-        "downloading": "正在下載看圖元件 · {{progress}}%",
-        "a11yWithSize": "下載看圖元件，{{size}}"
-      },
       "alerts": {
         "deleteTitle": "刪除模型",
         "deleteMessage": "您確定要刪除已下載的模型嗎？",
@@ -1012,18 +1030,17 @@
         "removeMessage": "您確定要從列表中移除此模型嗎？"
       },
       "buttons": {
-        "settingsMenu": "參數設定",
-        "more": "更多操作",
-        "loadA11y": "載入模型",
-        "offloadA11y": "停用模型（釋放記憶體，檔案保留）",
         "settings": "設定",
         "download": "下載",
         "remove": "移除",
         "load": "載入",
-        "offload": "停用"
+        "offload": "停用",
+        "settingsMenu": "參數設定",
+        "more": "更多操作",
+        "loadA11y": "載入模型",
+        "offloadA11y": "停用模型（釋放記憶體，檔案保留）"
       },
       "labels": {
-        "inUse": "使用中",
         "skills": "技能： ",
         "vision": "看圖",
         "capabilities": "能力。",
@@ -1037,7 +1054,8 @@
         "visionSupported": "支援",
         "visionNotSupported": "不支援",
         "visionUnknown": "未知",
-        "draftOnlyReason": "僅供草稿使用的模型。請在「設定 → 推測解碼」中選擇。"
+        "draftOnlyReason": "僅供草稿使用的模型。請在「設定 → 推測解碼」中選擇。",
+        "inUse": "使用中"
       },
       "accessibility": {
         "loadingIndicator": "正在載入",
@@ -1056,6 +1074,12 @@
         "memoryWarningButton": "顯示記憶體警告細節",
         "integrityWarningButton": "顯示完整性警告細節",
         "memoryWarningSnackbar": "記憶體警告通知"
+      },
+      "projectorOffer": {
+        "rowTitle": "看圖還需要下載看圖元件",
+        "download": "下載",
+        "downloading": "正在下載看圖元件 · {{progress}}%",
+        "a11yWithSize": "下載看圖元件，{{size}}"
       },
       "tech": {
         "details": "詳情",
@@ -1086,14 +1110,14 @@
     },
     "modelSettings": {
       "template": {
-        "defaultPreview": "模型內建",
         "label": "聊天範本",
         "editButton": "編輯",
         "dialogTitle": "編輯聊天範本",
         "note1": "注意：更改範本可能會同時更改 BOS、EOS 和系統提示詞。",
         "note2": "使用 Nunjucks 語法；留空則使用模型內建範本。",
         "placeholder": "請在此輸入您的聊天範本...",
-        "closeButton": "關閉"
+        "closeButton": "關閉",
+        "defaultPreview": "模型內建"
       },
       "stopWords": {
         "label": "停止詞",
@@ -1194,34 +1218,6 @@
     "testCompletion": "測試完成"
   },
   "settings": {
-    "localApiServer": {
-      "title": "本機 API 服務",
-      "enable": "對外提供已載入的模型",
-      "enableDescription": "讓其他 App 透過 OpenAI 相容介面使用目前載入的模型。請求會和你的聊天排隊進行。",
-      "starting": "正在啟動…",
-      "url": "服務位址",
-      "copyUrl": "複製位址",
-      "servedModel": "正在提供 {{model}}",
-      "noModel": "還沒有載入模型，載入之前請求都會失敗。",
-      "port": "連接埠",
-      "portInvalid": "請使用 1024 到 65535 之間的連接埠",
-      "lan": "允許同一網路的其他裝置存取",
-      "lanWarning": "開啟後，這支手機所在的所有網路（Wi-Fi、行動數據、熱點和 VPN）都能存取此服務。建議設定 API 金鑰限制存取。",
-      "notOnWifi": "未連線 Wi-Fi，因此不顯示區域網路位址。",
-      "apiKey": "API 金鑰",
-      "apiKeySet": "請求必須帶上此金鑰",
-      "apiKeyNotSet": "未設定金鑰：除瀏覽器網頁外，能連上此服務的任何 App 都能使用。",
-      "setApiKey": "設定金鑰",
-      "clearApiKey": "清除金鑰",
-      "apiKeyPlaceholder": "輸入 API 金鑰",
-      "stopToEdit": "先關閉服務才能修改這些設定。",
-      "errors": {
-        "portInUse": "連接埠 {{port}} 已被佔用。請關閉服務後換一個連接埠。",
-        "listenFailed": "服務無法啟動。請關閉再開啟，或換一個連接埠。",
-        "stoppedListening": "服務意外停止。請關閉再開啟。",
-        "keyUnavailable": "無法讀取 API 金鑰。請先解鎖手機，再關閉並重新開啟服務。"
-      }
-    },
     "modelInitializationSettings": "模型初始化設定",
     "metal": "Metal",
     "metalDescription": "蘋果的硬體加速 API。",
@@ -1267,7 +1263,6 @@
     "openCLQuantizationNote": "注意：使用純量化的 Q4_0 模型時，效果最佳的為啟用 OpenCL。",
     "openCLDocsLink": "請參閱 llama.cpp 的 OpenCL 文件以了解詳細資訊。",
     "deviceSelectionAndroidDescription": "選擇運算設備（CPU、GPU 或 Hexagon NPU）",
-    "npuFallbackNotice": "本機 NPU 載入失敗，已自動改用 CPU。如需重試，可重新選擇 NPU。",
     "cpuOnlyNoAccelerators": "僅限 CPU – 未偵測到任何加速硬體",
     "imageMaxTokens": "圖片最大詞元數",
     "imageMaxTokensDescription": "圖片處理的最大詞元數：{{tokens}}{{effectiveTokens}}（數值越小，速度越快，細節越少）",
@@ -1424,24 +1419,10 @@
       "unloadBoundConfirm": "停用",
       "failureWithServerWords": "{{label}}\n\n“{{message}}”"
     },
-    "perfCheck": {
-      "title": "效能自檢",
-      "subtitle": "已依這支手機的記憶體與處理器自動調好參數，避免卡頓與記憶體不足閃退。",
-      "device": "本機：記憶體 {{memory}} · {{cores}} 核（效能核 {{perfCores}}）· {{accel}}",
-      "recommended": "建議：上下文 {{ctx}} · 批次大小 {{batch}} · {{threads}} 執行緒",
-      "accel": {
-        "npu": "NPU 加速",
-        "gpu": "GPU 加速",
-        "cpu": "僅 CPU"
-      },
-      "apply": "套用建議設定",
-      "applied": "已使用建議設定",
-      "steppedDown": "上次載入模型時 App 被系統關閉，已自動調低上下文與批次大小。點下方按鈕可恢復建議值。"
-    },
     "account": {
+      "title": "帳號",
       "showPassword": "顯示密碼",
       "hidePassword": "隱藏密碼",
-      "title": "帳號",
       "subtitle": "可選。不登入也能完整離線使用。",
       "signedInAs": "已登入：{{email}}",
       "signIn": "登入",
@@ -1460,6 +1441,49 @@
       "signedUp": "註冊成功",
       "confirmPassword": "確認密碼",
       "passwordMismatch": "兩次輸入的密碼不一致"
+    },
+    "localApiServer": {
+      "title": "本機 API 服務",
+      "enable": "對外提供已載入的模型",
+      "enableDescription": "讓其他 App 透過 OpenAI 相容介面使用目前載入的模型。請求會和你的聊天排隊進行。",
+      "starting": "正在啟動…",
+      "url": "服務位址",
+      "copyUrl": "複製位址",
+      "servedModel": "正在提供 {{model}}",
+      "noModel": "還沒有載入模型，載入之前請求都會失敗。",
+      "port": "連接埠",
+      "portInvalid": "請使用 1024 到 65535 之間的連接埠",
+      "lan": "允許同一網路的其他裝置存取",
+      "lanWarning": "開啟後，這支手機所在的所有網路（Wi-Fi、行動數據、熱點和 VPN）都能存取此服務。建議設定 API 金鑰限制存取。",
+      "notOnWifi": "未連線 Wi-Fi，因此不顯示區域網路位址。",
+      "apiKey": "API 金鑰",
+      "apiKeySet": "請求必須帶上此金鑰",
+      "apiKeyNotSet": "未設定金鑰：除瀏覽器網頁外，能連上此服務的任何 App 都能使用。",
+      "setApiKey": "設定金鑰",
+      "clearApiKey": "清除金鑰",
+      "apiKeyPlaceholder": "輸入 API 金鑰",
+      "stopToEdit": "先關閉服務才能修改這些設定。",
+      "errors": {
+        "portInUse": "連接埠 {{port}} 已被佔用。請關閉服務後換一個連接埠。",
+        "listenFailed": "服務無法啟動。請關閉再開啟，或換一個連接埠。",
+        "stoppedListening": "服務意外停止。請關閉再開啟。",
+        "keyUnavailable": "無法讀取 API 金鑰。請先解鎖手機，再關閉並重新開啟服務。"
+      }
+    },
+    "npuFallbackNotice": "本機 NPU 載入失敗，已自動改用 CPU。如需重試，可重新選擇 NPU。",
+    "perfCheck": {
+      "title": "效能自檢",
+      "subtitle": "已依這支手機的記憶體與處理器自動調好參數，避免卡頓與記憶體不足閃退。",
+      "device": "本機：記憶體 {{memory}} · {{cores}} 核（效能核 {{perfCores}}）· {{accel}}",
+      "recommended": "建議：上下文 {{ctx}} · 批次大小 {{batch}} · {{threads}} 執行緒",
+      "accel": {
+        "npu": "NPU 加速",
+        "gpu": "GPU 加速",
+        "cpu": "僅 CPU"
+      },
+      "apply": "套用建議設定",
+      "applied": "已使用建議設定",
+      "steppedDown": "上次載入模型時 App 被系統關閉，已自動調低上下文與批次大小。點下方按鈕可恢復建議值。"
     },
     "useHfMirror": "HF 鏡像加速",
     "useHfMirrorDescription": "透過 hf-mirror.com 鏡像下載模型（適用於無法直連 huggingface.co 的網路）。開啟期間 HF 權杖不會發給鏡像；如需用權杖下載受限模型，請先關閉鏡像。",
@@ -1497,7 +1521,8 @@
     "authenticationError": "驗證錯誤：Token 遺失或無效",
     "hfAuthorizationError": "抱歉，Hugging Face 授權錯誤：沒有存取此資源的權限",
     "authorizationError": "授權錯誤：沒有存取此資源的權限",
-    "hfServerError": "Hugging Face 伺服器錯誤：API 伺服器問題"
+    "hfServerError": "Hugging Face 伺服器錯誤：API 伺服器問題",
+    "downloadNotTheModel": "收到的檔案不是模型檔案。請檢查您的網路連線並重試。"
   },
   "simulator": {
     "cameraNotAvailable": "模擬器中沒有相機可用。請使用實體設備。"
@@ -1543,10 +1568,6 @@
     "promptPlaceholder": "你想知道這張圖片的什麼內容？"
   },
   "palsScreen": {
-    "moreActions": "更多操作",
-    "sharePal": "分享",
-    "startChatError": "無法開始聊天，請重試。",
-    "shareError": "分享失敗，請重試。",
     "filters": {
       "myPals": "我的助手",
       "all": "全部",
@@ -1594,6 +1615,10 @@
       "rating": "最高評級",
       "popular": "最受歡迎"
     },
+    "moreActions": "更多操作",
+    "sharePal": "分享",
+    "startChatError": "無法開始聊天，請重試。",
+    "shareError": "分享失敗，請重試。",
     "emptyState": "還沒有助手。\n點下方 + 新增一個。"
   },
   "voiceAndSpeech": {
@@ -1679,6 +1704,20 @@
     "enginePhononCredit": "模型與語音由 Gradium 提供（採用 Apache-2.0 授權），建構於 Kyutai 的 Mimi 之上。",
     "engineTierNatural": "英語 · 自然",
     "engineChipPhonon": "Phonon",
+    "systemNeedsInternet": "需要網路",
+    "systemVoiceNumber": "語音 {{number}}",
+    "systemQualityEnhanced": "增強",
+    "systemOnDeviceSection": "這台手機上",
+    "systemLanguagesLabel": "語言",
+    "systemGetMoreVoices": "取得更多語音",
+    "systemNoVoicesForLanguage": "這台手機上還沒有{{language}}語音。",
+    "systemIosSettingsHint": "請在「設定 > 輔助使用 > 朗讀內容 > 語音」中新增語音。",
+    "systemLanguageSheetTitle": "語音語言",
+    "systemLanguageSearchPlaceholder": "搜尋語言",
+    "speakingNotificationTitle": "口袋AI 正在朗讀",
+    "speakingNotificationStop": "停止",
+    "speakingNotificationChannel": "朗讀",
+    "systemIosReadAndSpeakHint": "請在「設定 > 輔助使用 > 閱讀與朗讀 > 聲音」中新增語音。",
     "engineChipKokoroZh": "Kokoro 中文",
     "engineKokoroZhTagline": "自然的普通話聲音，回覆裡夾的英文也能讀，完全在手機上執行。",
     "engineTierChinese": "中文 · 推薦"
@@ -1692,7 +1731,6 @@
     "openFullscreen": "全螢幕開啟：{{title}}"
   },
   "onboarding": {
-    "stepLabel": "第 {{current}} 步，共 {{total}} 步",
     "back": "返回",
     "skip": "跳過",
     "skipForNow": "暫時跳過",
@@ -1790,7 +1828,8 @@
         "creative_writing": "故事、創意、草稿",
         "else": "稍後可在應用程式中瀏覽所有助手"
       }
-    }
+    },
+    "stepLabel": "第 {{current}} 步，共 {{total}} 步"
   },
   "downloadBanner": {
     "titleByPal": "{{name}} 正在下載中",
@@ -1811,12 +1850,10 @@
     "unsupportedDeviceHelper": "此裝置低於建議規格，語音輸入可能會很慢或無法運作。",
     "spokenLanguageLabel": "口說語言",
     "spokenLanguageAuto": "自動偵測",
-    "spokenLanguageHint": "選定說話語言，辨識更快更準",
     "spokenLanguageDetected": "自動偵測：{{language}}",
     "resetLanguageCta": "重置",
     "recordingLanguageAuto": "語言：自動",
     "recordingLanguage": "語言：{{code}}（點擊可重置）",
-    "recordingLanguageFixed": "語言：{{language}}",
     "waitingForChatLabel": "將在回覆完成後轉錄…",
     "tierSizeLabel": "{{sizeMb}} MB",
     "installCta": "下載",
@@ -1845,7 +1882,9 @@
     "modelSectionHelper": "由語音輸入與免持語音所使用。",
     "memoryAlertTitle": "記憶體吃緊",
     "memoryAlertBody": "此聊天模型與語音輸入會額外佔用記憶體。這可能導致運行速度變慢，或導致應用程式關閉。",
-    "memoryAlertTryAnyway": "儘管嘗試"
+    "memoryAlertTryAnyway": "儘管嘗試",
+    "spokenLanguageHint": "選定說話語言，辨識更快更準",
+    "recordingLanguageFixed": "語言：{{language}}"
   },
   "voiceMode": {
     "settingTitle": "免持語音",
@@ -1881,7 +1920,6 @@
     "installedLabel": "已安裝",
     "voiceRowTitle": "語音",
     "voiceRowReady": "{{voice}} · 已就緒",
-    "voiceRowMissing": "請選擇自然語音。系統語音無法於語音模式下使用。",
     "chooseVoiceCta": "選擇語音",
     "micNote": "接下來將請求麥克風權限。",
     "micDenied": "開啟語音模式時，需要取得麥克風權限。",
@@ -1906,6 +1944,7 @@
     "memorySttRowModel": "語音辨識 · Whisper {{tier}}",
     "voiceRowFileMissing": "{{voice}} 尚未下載。繼續將會下載它。",
     "voiceRowFileFailed": "無法下載{{voice}}。連接網路並重試。",
-    "memoryNeededOfTotal": "此手機所需量：{{needed}} / {{total}}"
+    "memoryNeededOfTotal": "此手機所需量：{{needed}} / {{total}}",
+    "voiceRowChoose": "選擇用於朗讀回覆的語音。"
   }
 }
