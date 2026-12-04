@@ -93,14 +93,14 @@ async function fetchManifest(url: string): Promise<UpdateManifest> {
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     // 地址原样请求：GitCode 的发行版地址带上任何查询参数都会返回 404，
-    // 所以不能用 ?t=时间戳 的办法绕缓存，改用请求头。
+    // 所以不能用 ?t=时间戳 的办法绕缓存，改用请求头。也不能传 cache 选项：
+    // RN 的 fetch 遇到 no-store / no-cache 会自己在地址后追加 ?_=时间戳。
     const res = await fetch(url, {
       headers: {
         Accept: 'application/json',
         'Cache-Control': 'no-cache',
         Pragma: 'no-cache',
       },
-      cache: 'no-store',
       signal: controller.signal,
     });
     if (!res.ok) {

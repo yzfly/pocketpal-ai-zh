@@ -192,6 +192,10 @@ describe('UpdateService with fallbacks', () => {
       GITCODE_URL,
       GITHUB_URL,
     ]);
+    // RN 的 fetch 见到 cache: no-store / no-cache 会自己追加 ?_=时间戳
+    fetchMock.mock.calls.forEach((c: any[]) =>
+      expect(c[1]).not.toHaveProperty('cache'),
+    );
     expect(asked[0]).toContain('example.com/update.json');
     expect(asked[1]).toContain('gitcode.com/langgpt');
     expect(asked[2]).toContain('github.com/yzfly');
