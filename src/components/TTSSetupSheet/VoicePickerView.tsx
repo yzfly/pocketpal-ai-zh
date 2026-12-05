@@ -31,10 +31,12 @@ import {
   KITTEN_VOICES,
   KOKORO_VOICES,
   KOKORO_ZH_VOICES,
+  QWEN_VOICES,
   SUPERTONIC_VOICES,
   SUPERTONIC_MODEL_ESTIMATED_BYTES,
   KOKORO_MODEL_ESTIMATED_BYTES,
   KOKORO_ZH_MODEL_ESTIMATED_BYTES,
+  QWEN_MODEL_ESTIMATED_BYTES,
   KITTEN_MODEL_ESTIMATED_BYTES,
   PHONON_MODEL_ESTIMATED_BYTES,
   PHONON_VOICES,
@@ -64,6 +66,7 @@ type DownloadState = 'not_installed' | 'downloading' | 'ready' | 'error';
 // 口袋AI：中文引擎放第一位
 const ENGINE_ORDER: EngineId[] = [
   'kokoroZh',
+  'qwen',
   'phonon',
   'kitten',
   'kokoro',
@@ -79,6 +82,8 @@ const engineTitle = (engineId: EngineId, l: L10n): string => {
       return l.voiceAndSpeech.engineChipKokoro;
     case 'kokoroZh':
       return l.voiceAndSpeech.engineChipKokoroZh;
+    case 'qwen':
+      return l.voiceAndSpeech.engineChipQwen;
     case 'supertonic':
       return l.voiceAndSpeech.engineChipSupertonic;
     case 'phonon':
@@ -98,6 +103,8 @@ const engineTagline = (engineId: EngineId, l: L10n): string => {
       return l.voiceAndSpeech.engineKokoroTagline;
     case 'kokoroZh':
       return l.voiceAndSpeech.engineKokoroZhTagline;
+    case 'qwen':
+      return l.voiceAndSpeech.engineQwenTagline;
     case 'supertonic':
       return l.voiceAndSpeech.engineSupertonicTagline;
     case 'phonon':
@@ -115,6 +122,8 @@ const engineTierLabel = (engineId: EngineId, l: L10n): string => {
       return l.voiceAndSpeech.engineTierBestQuality;
     case 'kokoroZh':
       return l.voiceAndSpeech.engineTierChinese;
+    case 'qwen':
+      return l.voiceAndSpeech.engineTierQwen;
     case 'supertonic':
       return l.voiceAndSpeech.engineTierFastestStart;
     case 'phonon':
@@ -132,6 +141,8 @@ const neuralStateFor = (engineId: NeuralEngineId): DownloadState => {
       return ttsStore.kokoroDownloadState;
     case 'kokoroZh':
       return ttsStore.kokoroZhDownloadState;
+    case 'qwen':
+      return ttsStore.qwenDownloadState;
     case 'supertonic':
       return ttsStore.supertonicDownloadState;
     case 'phonon':
@@ -147,6 +158,8 @@ const neuralProgressFor = (engineId: NeuralEngineId): number => {
       return ttsStore.kokoroDownloadProgress;
     case 'kokoroZh':
       return ttsStore.kokoroZhDownloadProgress;
+    case 'qwen':
+      return ttsStore.qwenDownloadProgress;
     case 'supertonic':
       return ttsStore.supertonicDownloadProgress;
     case 'phonon':
@@ -162,6 +175,8 @@ const neuralErrorFor = (engineId: NeuralEngineId): string | null => {
       return ttsStore.kokoroDownloadError;
     case 'kokoroZh':
       return ttsStore.kokoroZhDownloadError;
+    case 'qwen':
+      return ttsStore.qwenDownloadError;
     case 'supertonic':
       return ttsStore.supertonicDownloadError;
     case 'phonon':
@@ -177,6 +192,8 @@ const triggerDownload = (engineId: NeuralEngineId) => {
       return ttsStore.downloadKokoro();
     case 'kokoroZh':
       return ttsStore.downloadKokoroZh();
+    case 'qwen':
+      return ttsStore.downloadQwen();
     case 'supertonic':
       return ttsStore.downloadSupertonic();
     case 'phonon':
@@ -192,6 +209,8 @@ const triggerRetry = (engineId: NeuralEngineId) => {
       return ttsStore.retryKokoroDownload();
     case 'kokoroZh':
       return ttsStore.downloadKokoroZh();
+    case 'qwen':
+      return ttsStore.downloadQwen();
     case 'supertonic':
       return ttsStore.retryDownload();
     case 'phonon':
@@ -207,6 +226,8 @@ const triggerDelete = (engineId: NeuralEngineId) => {
       return ttsStore.deleteKokoro();
     case 'kokoroZh':
       return ttsStore.deleteKokoroZh();
+    case 'qwen':
+      return ttsStore.deleteQwen();
     case 'supertonic':
       return ttsStore.deleteSupertonic();
     case 'phonon':
@@ -218,6 +239,7 @@ const NEURAL_ESTIMATED_BYTES: Record<NeuralEngineId, number> = {
   supertonic: SUPERTONIC_MODEL_ESTIMATED_BYTES,
   kokoro: KOKORO_MODEL_ESTIMATED_BYTES,
   kokoroZh: KOKORO_ZH_MODEL_ESTIMATED_BYTES,
+  qwen: QWEN_MODEL_ESTIMATED_BYTES,
   kitten: KITTEN_MODEL_ESTIMATED_BYTES,
   phonon: PHONON_MODEL_ESTIMATED_BYTES,
 };
@@ -242,6 +264,7 @@ const VOICES_BY_ENGINE: Record<EngineId, Voice[]> = {
   kitten: KITTEN_VOICES,
   kokoro: KOKORO_VOICES,
   kokoroZh: KOKORO_ZH_VOICES,
+  qwen: QWEN_VOICES,
   supertonic: SUPERTONIC_VOICES,
   phonon: PHONON_VOICES,
   system: [], // populated async via SystemEngine

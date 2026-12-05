@@ -33,6 +33,7 @@ class MainApplication : Application(), ReactApplication {
               add(NavigationBarPackage())
               add(AppUpdatePackage())
               add(SpeechPlaybackPackage())
+              add(QwenTtsPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

@@ -55,6 +55,15 @@ export const ENGINE_META: Record<EngineId, EngineMeta> = {
     gradientFrom: 'rgba(58, 58, 58, 0.12)',
     gradientTo: 'rgba(58, 58, 58, 0.02)',
   },
+  // 口袋AI：内存为骁龙 865 上合成时的实测峰值，见 QwenEngine
+  qwen: {
+    sizeMb: 820,
+    ramMb: 1400,
+    voices: 9,
+    accent: '#615CED',
+    gradientFrom: 'rgba(97, 92, 237, 0.14)',
+    gradientTo: 'rgba(97, 92, 237, 0.02)',
+  },
   supertonic: {
     sizeMb: 380,
     ramMb: 670,

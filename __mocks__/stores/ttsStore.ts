@@ -52,6 +52,15 @@ class MockTTSStore {
   phononDownloadError: string | null = null;
   phononSupported = false;
 
+  kokoroZhDownloadState: DownloadState = 'not_installed';
+  kokoroZhDownloadProgress = 0;
+  kokoroZhDownloadError: string | null = null;
+
+  qwenDownloadState: DownloadState = 'not_installed';
+  qwenDownloadProgress = 0;
+  qwenDownloadError: string | null = null;
+  qwenSupported = false;
+
   init: jest.Mock;
   refreshPhononSupport: jest.Mock;
   play: jest.Mock;
@@ -81,8 +90,13 @@ class MockTTSStore {
   downloadPhonon: jest.Mock;
   retryPhononDownload: jest.Mock;
   deletePhonon: jest.Mock;
+  downloadQwen: jest.Mock;
+  deleteQwen: jest.Mock;
 
   isEngineOffered(id: string): boolean {
+    if (id === 'qwen') {
+      return this.qwenSupported;
+    }
     return id !== 'phonon' || this.phononSupported;
   }
 
@@ -117,8 +131,12 @@ class MockTTSStore {
       downloadPhonon: false,
       retryPhononDownload: false,
       deletePhonon: false,
+      downloadQwen: false,
+      deleteQwen: false,
     });
     this.init = jest.fn().mockResolvedValue(undefined);
+    this.downloadQwen = jest.fn().mockResolvedValue(undefined);
+    this.deleteQwen = jest.fn().mockResolvedValue(undefined);
     this.refreshPhononSupport = jest.fn().mockResolvedValue(undefined);
     this.play = jest.fn().mockResolvedValue(undefined);
     this.preview = jest.fn().mockResolvedValue(undefined);

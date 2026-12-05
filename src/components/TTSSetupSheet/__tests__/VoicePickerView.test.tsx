@@ -78,6 +78,8 @@ describe('VoicePickerView', () => {
       ttsStore.supertonicDownloadState = 'not_installed';
       ttsStore.phononDownloadState = 'not_installed';
       ttsStore.phononSupported = false;
+      ttsStore.qwenDownloadState = 'not_installed';
+      ttsStore.qwenSupported = false;
     });
   });
 
@@ -621,6 +623,46 @@ describe('VoicePickerView', () => {
       expect.objectContaining({id: 'expr-voice-2-f', engine: 'kitten'}),
     );
     expect(ttsStore.closeSetupSheet).toHaveBeenCalled();
+  });
+
+  describe('Qwen3-TTS', () => {
+    it('is hidden on devices that cannot run it', () => {
+      const {queryByTestId} = renderView();
+      expect(queryByTestId('tts-engine-group-qwen')).toBeNull();
+    });
+
+    it('is listed right after Kokoro Chinese with its size, and installs on tap', () => {
+      runInAction(() => {
+        ttsStore.qwenSupported = true;
+      });
+      const {getByTestId, getAllByTestId, getByText} = renderView();
+
+      const groups = getAllByTestId(/^tts-engine-group-(?!toggle)/).map(
+        g => g.props.testID,
+      );
+      expect(groups.slice(0, 2)).toEqual([
+        'tts-engine-group-kokoroZh',
+        'tts-engine-group-qwen',
+      ]);
+      fireEvent.press(getByTestId('tts-engine-group-toggle-qwen'));
+      expect(getByText('Install · 820 MB')).toBeTruthy();
+      fireEvent.press(getByTestId('tts-qwen-install-button'));
+      expect(ttsStore.downloadQwen).toHaveBeenCalled();
+    });
+
+    it('lists the nine voices once installed', () => {
+      runInAction(() => {
+        ttsStore.qwenSupported = true;
+        ttsStore.qwenDownloadState = 'ready';
+      });
+      const {getByTestId, getAllByTestId} = renderView();
+      fireEvent.press(getByTestId('tts-engine-group-toggle-qwen'));
+      expect(getAllByTestId(/^tts-voice-row-qwen-/)).toHaveLength(9);
+      fireEvent.press(getByTestId('tts-voice-row-qwen-serena'));
+      expect(ttsStore.setCurrentVoice).toHaveBeenCalledWith(
+        expect.objectContaining({id: 'serena', engine: 'qwen'}),
+      );
+    });
   });
 
   describe('Phonon', () => {

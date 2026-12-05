@@ -74,6 +74,8 @@ const downloadFor = (id: NeuralEngineId): (() => Promise<void>) => {
       return ttsStore.downloadKokoro;
     case 'kokoroZh':
       return ttsStore.downloadKokoroZh;
+    case 'qwen':
+      return ttsStore.downloadQwen;
     case 'supertonic':
       return ttsStore.downloadSupertonic;
     case 'kitten':
@@ -93,6 +95,8 @@ const installedStateFor = (id: NeuralEngineId): boolean => {
       return ttsStore.kokoroDownloadState === 'ready';
     case 'kokoroZh':
       return ttsStore.kokoroZhDownloadState === 'ready';
+    case 'qwen':
+      return ttsStore.qwenDownloadState === 'ready';
     case 'supertonic':
       return ttsStore.supertonicDownloadState === 'ready';
     case 'kitten':

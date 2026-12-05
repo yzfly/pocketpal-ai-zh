@@ -27,6 +27,8 @@ export type {KokoroProgressCallback} from './engines/kokoro';
 export {KokoroZhEngine} from './engines/kokoroZh';
 export {KOKORO_ZH_VOICES} from './engines/kokoroZh/voices';
 export {KOKORO_VOICES} from './engines/kokoro/voices';
+export {QwenEngine, getQwenSupport} from './engines/qwen';
+export {QWEN_VOICES} from './engines/qwen/voices';
 export {KittenEngine} from './engines/kitten';
 export type {KittenProgressCallback} from './engines/kitten';
 export {KITTEN_VOICES} from './engines/kitten/voices';

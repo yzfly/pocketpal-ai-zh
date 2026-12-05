@@ -8,7 +8,7 @@ import type {EngineId} from '../../services/tts';
 import {createStyles} from './styles';
 
 const LOGO_SOURCES: Record<
-  Exclude<EngineId, 'system' | 'phonon' | 'kokoroZh'>,
+  Exclude<EngineId, 'system' | 'phonon' | 'kokoroZh' | 'qwen'>,
   number
 > = {
   kitten: require('../../assets/images/engines/kitten.png'),
@@ -20,6 +20,7 @@ const BRAND_BG: Record<EngineId, string> = {
   kitten: '#FFF3EC',
   kokoro: '#17151F',
   kokoroZh: '#17151F',
+  qwen: '#615CED',
   supertonic: '#1E4DF6',
   phonon: '#0E9F8E',
   system: '#F1F2F5',
@@ -113,11 +114,11 @@ export const EngineLogo: React.FC<EngineLogoProps> = ({
         ]}>
         {engineId === 'phonon' ? (
           <PhononGlyph size={inner} />
-        ) : engineId === 'kokoroZh' ? (
+        ) : engineId === 'kokoroZh' || engineId === 'qwen' ? (
           <Text
             allowFontScaling={false}
             style={[styles.engineLogoZhGlyph, {fontSize: inner * 0.46}]}>
-            中
+            {engineId === 'qwen' ? 'Q' : '中'}
           </Text>
         ) : (
           <Image

@@ -26,6 +26,7 @@ export const TTS_ENGINE_RUNTIME_BYTES = {
   supertonic: 500_000_000,
   kokoro: Platform.OS === 'android' ? 350_000_000 : 500_000_000,
   kokoroZh: 500_000_000,
+  qwen: 1_400_000_000,
   kitten: 200_000_000,
   phonon: 200 * 1024 * 1024,
   system: null,
@@ -193,6 +194,42 @@ export const KOKORO_ZH_MODEL_FILES = [
 
 /** 约 324 MB 模型 + 声音 + 英文词典。 */
 export const KOKORO_ZH_MODEL_ESTIMATED_BYTES = 340 * 1024 * 1024;
+
+// ---------------------------------------------------------------------------
+// 口袋AI：Qwen3-TTS（0.6B CustomVoice，GGUF，由 qwentts.cpp 推理）
+// ---------------------------------------------------------------------------
+
+export const QWEN_MODEL_SUBDIR = 'tts/qwen3';
+
+/**
+ * 模型来源：魔搭（国内直连）。文件与 HuggingFace 上
+ * Serveurperso/Qwen3-TTS-GGUF 的同名文件一致，下载后按 sha256 校验。
+ * Q4_K_M：体积最小；手机上的瓶颈是计算量，不是量化精度。
+ */
+export const QWEN_MODEL_BASE_URL =
+  'https://modelscope.cn/models/tardigrade4ai/Qwen3-TTS-GGUF/resolve/master';
+
+export const QWEN_TALKER_FILENAME = 'qwen-talker-0.6b-customvoice-Q4_K_M.gguf';
+export const QWEN_CODEC_FILENAME = 'qwen-tokenizer-12hz-Q4_K_M.gguf';
+
+export const QWEN_MODEL_FILES = [
+  {
+    name: QWEN_TALKER_FILENAME,
+    size: 604_878_080,
+    sha256: 'b3a7e6613d80f8a703c06267fc1e94d48ce91932ab82ab6e31c50f4ca4868e1e',
+  },
+  {
+    name: QWEN_CODEC_FILENAME,
+    size: 254_974_752,
+    sha256: 'cf3788b4d50aaa665fb6e57c170396aae03a3555fea52d2b5d0cda902d658039',
+  },
+] as const;
+
+/** 两个文件合计约 820 MB。 */
+export const QWEN_MODEL_ESTIMATED_BYTES = 860 * 1024 * 1024;
+
+/** 低于这个内存不提供 Qwen3-TTS（加载后约占 1.4 GB，还要给对话模型留空间）。 */
+export const QWEN_MIN_RAM_BYTES = 7 * 1024 * 1024 * 1024;
 
 // ---------------------------------------------------------------------------
 // Kitten (nano-fp32 variant)

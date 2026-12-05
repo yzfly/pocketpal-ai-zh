@@ -89,6 +89,8 @@ module.exports = {
     '@env': '<rootDir>/__mocks__/external/@env.js',
     '@gorhom/bottom-sheet':
       '<rootDir>/__mocks__/external/@gorhom/bottom-sheet.js',
+    '^@pocketpalai/react-native-speech/engine-sdk$':
+      '<rootDir>/__mocks__/external/@pocketpalai/react-native-speech-engine-sdk.ts',
     '^@pocketpalai/react-native-speech$':
       '<rootDir>/__mocks__/external/@pocketpalai/react-native-speech.ts',
     '^@pocketpalai/react-native-speech/zh$':

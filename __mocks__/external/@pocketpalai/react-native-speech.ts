@@ -127,6 +127,17 @@ export default Speech;
 
 export const onAudioInterruption = jest.fn(() => ({remove: jest.fn()}));
 
+export const isPhonemeInput = (input: unknown): boolean =>
+  typeof input === 'object' &&
+  input !== null &&
+  typeof (input as {phonemes?: unknown}).phonemes === 'string';
+
+/** Pass-through stand-in: emits pushed text unchanged, holds nothing back. */
+export const createMarkdownStreamBuffer = jest.fn(() => ({
+  push: (text: string) => text,
+  flush: () => '',
+}));
+
 /** Mirror of the fork's `TTSEngine` enum — minimum surface used by tests. */
 export enum TTSEngine {
   OS_NATIVE = 'os-native',

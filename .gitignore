@@ -112,3 +112,6 @@ android/android-build.log
 # screenshot inventories). Live in the dev-team repo and are sometimes
 # synced into the worktree for local reference; never committed here.
 workflows/
+
+# 口袋AI：Qwen3-TTS 原生库的编译目录（产物在 jniLibs 里）
+android/qwentts/.build/

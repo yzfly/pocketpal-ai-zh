@@ -82,6 +82,19 @@ jest.mock('../src/specs/NativeNavigationBar', () => ({
   default: {setNavigationBarDark: jest.fn()},
 }));
 
+jest.mock('../src/specs/NativeQwenTts', () => ({
+  __esModule: true,
+  default: {
+    getSupport: jest.fn(() =>
+      Promise.resolve({supported: false, reason: 'abi'}),
+    ),
+    load: jest.fn(() => Promise.resolve()),
+    synthesize: jest.fn(() => Promise.resolve('AAAA')),
+    cancel: jest.fn(),
+    release: jest.fn(() => Promise.resolve()),
+  },
+}));
+
 // Mock NativeHardwareInfo TurboModule
 jest.mock('../src/specs/NativeHardwareInfo', () => ({
   __esModule: true,

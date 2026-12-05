@@ -15,6 +15,7 @@ import {
   getEngine,
   getNeuralEngine,
   getPhononSupport,
+  getQwenSupport,
   SupertonicEngine,
   TTS_MIN_RAM_BYTES,
   TTS_PREVIEW_SAMPLE,
@@ -22,6 +23,8 @@ import {
   SUPERTONIC_MODEL_ESTIMATED_BYTES,
   KOKORO_MODEL_ESTIMATED_BYTES,
   KOKORO_ZH_MODEL_ESTIMATED_BYTES,
+  QWEN_MIN_RAM_BYTES,
+  QWEN_MODEL_ESTIMATED_BYTES,
   KITTEN_MODEL_ESTIMATED_BYTES,
   PHONON_MODEL_ESTIMATED_BYTES,
   ttsRuntime,
@@ -193,6 +196,10 @@ export class TTSStore {
   kokoroZhDownloadProgress: number = 0;
   kokoroZhDownloadError: string | null = null;
 
+  qwenDownloadState: NeuralDownloadState = 'not_installed';
+  qwenDownloadProgress: number = 0;
+  qwenDownloadError: string | null = null;
+
   kittenDownloadState: NeuralDownloadState = 'not_installed';
   kittenDownloadProgress: number = 0;
   kittenDownloadError: string | null = null;
@@ -203,6 +210,9 @@ export class TTSStore {
 
   /** Whether the add-on's probe said Phonon runs here, this session. */
   phononSupported: boolean = false;
+
+  /** 口袋AI：这台手机能不能跑 Qwen3-TTS（Android arm64、CPU 指令集、内存都够）。 */
+  qwenSupported: boolean = false;
 
   // Idempotency guard for the auto-speak path.
   lastSpokenMessageId: string | null = null;
@@ -268,6 +278,7 @@ export class TTSStore {
     });
 
     await this.refreshPhononSupport();
+    await this.refreshQwenSupport(totalMemory);
 
     // Lifecycle hooks below run UNCONDITIONALLY — see architecture/tts.md §4e
     // and I8. A user on a low-memory device may flip `userTTSOverride = true`
@@ -443,7 +454,27 @@ export class TTSStore {
   }
 
   isEngineOffered(id: EngineId): boolean {
+    if (id === 'qwen') {
+      return this.qwenSupported;
+    }
     return id !== 'phonon' || this.phononSupported;
+  }
+
+  /**
+   * 口袋AI：Qwen3-TTS 只在跑得动的手机上出现。不支持时不动已选的声音：
+   * 模型没装就选不到它，装了说明这台手机之前是支持的。
+   */
+  private async refreshQwenSupport(totalMemory: number): Promise<void> {
+    let supported = false;
+    try {
+      supported =
+        totalMemory >= QWEN_MIN_RAM_BYTES && (await getQwenSupport()).supported;
+    } catch {
+      supported = false;
+    }
+    runInAction(() => {
+      this.qwenSupported = supported;
+    });
   }
 
   /**
@@ -588,6 +619,9 @@ export class TTSStore {
       case 'kokoroZh':
         this.kokoroZhDownloadState = state;
         break;
+      case 'qwen':
+        this.qwenDownloadState = state;
+        break;
       case 'kitten':
         this.kittenDownloadState = state;
         break;
@@ -611,6 +645,9 @@ export class TTSStore {
         break;
       case 'kokoroZh':
         this.kokoroZhDownloadProgress = progress;
+        break;
+      case 'qwen':
+        this.qwenDownloadProgress = progress;
         break;
       case 'kitten':
         this.kittenDownloadProgress = progress;
@@ -636,6 +673,9 @@ export class TTSStore {
       case 'kokoroZh':
         this.kokoroZhDownloadError = error;
         break;
+      case 'qwen':
+        this.qwenDownloadError = error;
+        break;
       case 'kitten':
         this.kittenDownloadError = error;
         break;
@@ -657,6 +697,8 @@ export class TTSStore {
         return this.kokoroDownloadState;
       case 'kokoroZh':
         return this.kokoroZhDownloadState;
+      case 'qwen':
+        return this.qwenDownloadState;
       case 'kitten':
         return this.kittenDownloadState;
       case 'phonon':
@@ -806,7 +848,7 @@ export class TTSStore {
         });
       } else {
         await engine.play(
-          voice.engine === 'kokoroZh'
+          voice.engine === 'kokoroZh' || voice.engine === 'qwen'
             ? TTS_PREVIEW_SAMPLE_ZH
             : TTS_PREVIEW_SAMPLE,
           voice,
@@ -1105,6 +1147,7 @@ export class TTSStore {
     supertonic: SUPERTONIC_MODEL_ESTIMATED_BYTES,
     kokoro: KOKORO_MODEL_ESTIMATED_BYTES,
     kokoroZh: KOKORO_ZH_MODEL_ESTIMATED_BYTES,
+    qwen: QWEN_MODEL_ESTIMATED_BYTES,
     kitten: KITTEN_MODEL_ESTIMATED_BYTES,
     phonon: PHONON_MODEL_ESTIMATED_BYTES,
   };
@@ -1228,6 +1271,14 @@ export class TTSStore {
 
   async deleteKokoroZh(): Promise<void> {
     return this.deleteNeuralEngine('kokoroZh');
+  }
+
+  async downloadQwen(): Promise<void> {
+    return this.downloadNeuralEngine('qwen');
+  }
+
+  async deleteQwen(): Promise<void> {
+    return this.deleteNeuralEngine('qwen');
   }
 
   async downloadKitten(): Promise<void> {

@@ -1728,7 +1728,10 @@
     "insufficientStorage": "Not enough space — free up {{requiredMb}} MB to install this engine ({{freeMb}} MB available).",
     "engineChipKokoroZh": "Kokoro Chinese",
     "engineKokoroZhTagline": "Natural Mandarin voices that also read English words in replies. Runs fully on device.",
-    "engineTierChinese": "Chinese · Recommended"
+    "engineTierChinese": "Chinese · Recommended",
+    "engineChipQwen": "Qwen3-TTS",
+    "engineQwenTagline": "The most natural voices here, in Chinese, English and more. Large and slow: expect pauses between sentences while it catches up. Needs a recent phone.",
+    "engineTierQwen": "best quality · slow"
   },
   "voiceInput": {
     "micLabel": "Dictate",

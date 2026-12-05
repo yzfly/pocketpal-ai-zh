@@ -50,7 +50,7 @@ The interface is Simplified Chinese by default; Traditional Chinese, English and
 - **Plain-language model names**: models are named by purpose (mini / standard / pro / flagship) with a one-line description, so users do not need to know quantization or parameter counts.
 - **Newer inference engine**: llama.cpp v0.9.0, with Hexagon NPU and OpenCL libraries rebuilt to match.
 - **Device check**: context size, batch size and threads are set from the phone's memory and performance cores on first launch; a crashed load halves them on the next start.
-- **Chinese text-to-speech**: an on-device Kokoro Chinese voice engine (4 female and 4 male voices).
+- **Chinese text-to-speech**: an on-device Kokoro Chinese voice engine (4 female and 4 male voices), plus Qwen3-TTS (9 voices, the most natural of the engines; Android phones with 8 GB RAM or more, slower than real time).
 - **Optional account that works in China**: email and password sign-in through Supabase Auth. Signing in is optional.
 - **In-app updates**: the app checks a manifest on launch, then downloads, verifies and installs the new APK.
 - **Black-and-white minimal UI**, and one logo for the launcher icon and every in-app surface.

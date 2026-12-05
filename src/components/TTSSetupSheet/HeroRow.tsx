@@ -22,6 +22,7 @@ const engineChipKey = {
   kitten: 'engineChipKitten',
   kokoro: 'engineChipKokoro',
   kokoroZh: 'engineChipKokoroZh',
+  qwen: 'engineChipQwen',
   supertonic: 'engineChipSupertonic',
   phonon: 'engineChipPhonon',
   system: 'engineChipSystem',

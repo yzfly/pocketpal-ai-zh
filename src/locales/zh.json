@@ -1720,7 +1720,10 @@
     "systemIosReadAndSpeakHint": "添加语音：设置 > 辅助功能 > 阅读与朗读 > 声音。",
     "engineChipKokoroZh": "Kokoro 中文",
     "engineKokoroZhTagline": "自然的普通话声音，回复里夹的英文也能读，完全在手机上运行。",
-    "engineTierChinese": "中文 · 推荐"
+    "engineTierChinese": "中文 · 推荐",
+    "engineChipQwen": "Qwen3-TTS",
+    "engineQwenTagline": "这里最自然的声音，中文、英文等多种语言都能读。体积大、合成慢：句子之间会有停顿，建议新一些的手机使用。",
+    "engineTierQwen": "音质最好 · 较慢"
   },
   "htmlPreview": {
     "defaultTitle": "预览",

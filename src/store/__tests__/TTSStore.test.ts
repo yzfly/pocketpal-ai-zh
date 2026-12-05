@@ -80,6 +80,11 @@ const mockEnsureVoiceFile = jest.fn().mockResolvedValue(true);
 const mockGetPhononSupport = jest
   .fn()
   .mockResolvedValue({supported: false, reason: 'not-compiled'});
+const mockGetQwenSupport = jest
+  .fn()
+  .mockResolvedValue({supported: false, reason: 'abi'});
+const mockQwenIsInstalled = jest.fn().mockResolvedValue(false);
+const mockQwenPlay = jest.fn().mockResolvedValue(undefined);
 const mockPhononGetVoices = jest.fn().mockResolvedValue([
   {id: 'Zoey', name: 'Zoey', engine: 'phonon', language: 'en-us'},
   {id: 'Alfie', name: 'Alfie', engine: 'phonon', language: 'en-gb'},
@@ -122,7 +127,14 @@ const mockSupertonicPlayStreaming = jest.fn(() => {
 jest.mock('../../services/tts', () => {
   const actual = jest.requireActual('../../services/tts');
   const getEngine = (
-    id: 'system' | 'supertonic' | 'kokoro' | 'kokoroZh' | 'kitten' | 'phonon',
+    id:
+      | 'system'
+      | 'supertonic'
+      | 'kokoro'
+      | 'kokoroZh'
+      | 'qwen'
+      | 'kitten'
+      | 'phonon',
   ) => {
     if (id === 'system') {
       return {
@@ -154,6 +166,18 @@ jest.mock('../../services/tts', () => {
         getVoices: jest.fn().mockResolvedValue([]),
         play: jest.fn(),
         playStreaming: mockKokoroZhPlayStreaming,
+        stop: jest.fn(),
+        downloadModel: jest.fn(),
+        deleteModel: jest.fn(),
+      };
+    }
+    if (id === 'qwen') {
+      return {
+        id: 'qwen',
+        isInstalled: mockQwenIsInstalled,
+        getVoices: jest.fn().mockResolvedValue([]),
+        play: mockQwenPlay,
+        playStreaming: jest.fn(),
         stop: jest.fn(),
         downloadModel: jest.fn(),
         deleteModel: jest.fn(),
@@ -201,6 +225,7 @@ jest.mock('../../services/tts', () => {
     getEngine,
     getNeuralEngine: getEngine,
     getPhononSupport: () => mockGetPhononSupport(),
+    getQwenSupport: () => mockGetQwenSupport(),
     ensureVoiceFile: (voice: unknown) => mockEnsureVoiceFile(voice),
   };
 });
@@ -2374,6 +2399,47 @@ describe('TTSStore', () => {
       await init;
       expect(store.phononSupported).toBe(true);
       expect(store.isEngineOffered('phonon')).toBe(true);
+    });
+
+    it('offers Qwen3-TTS only when the device can run it and has enough memory', async () => {
+      const init = async (memoryGib: number, supported: boolean) => {
+        // Not `Once`: the low-memory case never reaches the probe.
+        mockGetQwenSupport.mockResolvedValue({
+          supported,
+          reason: supported ? 'ok' : 'cpu',
+        });
+        (DeviceInfo.getTotalMemory as jest.Mock).mockResolvedValueOnce(
+          memoryGib * GIB,
+        );
+        const store = new TTSStore();
+        await store.init();
+        return store;
+      };
+
+      expect((await init(12, true)).isEngineOffered('qwen')).toBe(true);
+      expect((await init(12, false)).isEngineOffered('qwen')).toBe(false);
+      // 6 GB phone: supported CPU, but not enough room next to the chat model
+      expect((await init(6, true)).isEngineOffered('qwen')).toBe(false);
+
+      mockGetQwenSupport.mockResolvedValue({supported: false, reason: 'abi'});
+    });
+
+    it('does not offer Qwen3-TTS when its probe throws', async () => {
+      mockGetQwenSupport.mockRejectedValueOnce(new Error('probe crashed'));
+      (DeviceInfo.getTotalMemory as jest.Mock).mockResolvedValueOnce(12 * GIB);
+      const store = new TTSStore();
+      await store.init();
+      expect(store.isEngineOffered('qwen')).toBe(false);
+    });
+
+    it('previews a Qwen voice with the Chinese sample', async () => {
+      const store = await storeWithVoice(null);
+      const voice = {id: 'vivian', name: 'Vivian', engine: 'qwen' as const};
+      await store.preview(voice);
+      expect(mockQwenPlay).toHaveBeenCalledWith(
+        '你好呀！我是口袋AI，听听我的声音怎么样？',
+        voice,
+      );
     });
 
     it('hides Phonon silently when unsupported and keeps the other engines offered', async () => {

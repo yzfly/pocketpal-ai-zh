@@ -15,6 +15,7 @@ export type EngineId =
   | 'kitten'
   | 'kokoro'
   | 'kokoroZh'
+  | 'qwen'
   | 'supertonic'
   | 'phonon'
   | 'system';
