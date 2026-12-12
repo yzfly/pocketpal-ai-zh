@@ -677,10 +677,57 @@ index 7a065cb..5012051 100644
  #if defined(__ANDROID__)
      void setAndroidLoadedLibrary(const std::string& name);
 diff --git a/node_modules/llama.rn/cpp/rn-completion.cpp b/node_modules/llama.rn/cpp/rn-completion.cpp
-index ae9eed9..2a08560 100644
+index ae9eed9..2cdc2ab 100644
 --- a/node_modules/llama.rn/cpp/rn-completion.cpp
 +++ b/node_modules/llama.rn/cpp/rn-completion.cpp
-@@ -631,7 +631,17 @@ void llama_rn_context_completion::loadPrompt(const std::vector<std::string> &med
+@@ -449,3 +449,27 @@
++// A long ChatML message often ends with a document, a newline and a short
++// question. A snapshot at the assistant header is too late for a question
++// edit. Keep one earlier restore point without retaining any answer text.
++static llama_pos document_boundary(llama_context * ctx, const llama_vocab * vocab,
++                                   const std::vector<llama_token> & tokens, llama_pos start) {
++    const llama_pos end = (llama_pos) tokens.size();
++    const llama_pos limit = std::max(start + 512, end - 128);
++    const llama_token eos = llama_vocab_eos(vocab);
++    bool in_message = false;
++    bool has_question = false;
++    for (llama_pos i = end - 1; i >= limit; --i) {
++        if (!in_message) {
++            in_message = tokens[i] == eos;
++            continue;
++        }
++        const auto attr = llama_vocab_get_attr(vocab, tokens[i]);
++        if (attr & (LLAMA_TOKEN_ATTR_CONTROL | LLAMA_TOKEN_ATTR_USER_DEFINED)) break;
++        const auto piece = common_token_to_piece(ctx, tokens[i]);
++        if (has_question && !piece.empty() && piece.back() == '\n') return i + 1;
++        if (piece.find_first_not_of(" \t\r\n") != std::string::npos) has_question = true;
++    }
++    return 0;
++}
++
+ void llama_rn_context_completion::loadPrompt(const std::vector<std::string> &media_paths, bool allow_state_cache) {
+     bool has_media = !media_paths.empty();
+     // embedding()/rerank() drive throwaway prompts through this same path; keep their
+@@ -608,6 +632,18 @@
+                 boundary_ckpts.push_back((llama_pos) n_common);
+             }
+         }
++        if (state_cache_enabled && state_cache_capture_allowed && !mtp_draft_mem_shared &&
++            !truncated && state_cache_max_checkpoints >= 2 &&
++            parent_ctx->model->arch == LLM_ARCH_QWEN35 && llama_model_n_embd(parent_ctx->model) == 1024 &&
++            num_prompt_tokens >= (size_t) n_past + 512) {
++            const auto pos = document_boundary(parent_ctx->ctx, vocab, text_tokens, n_past);
++            if (pos > 0) {
++                auto it = std::lower_bound(boundary_ckpts.begin(), boundary_ckpts.end(), pos);
++                if (it == boundary_ckpts.begin() || pos - *(it - 1) >= 512) {
++                    if (it == boundary_ckpts.end() || *it != pos) boundary_ckpts.insert(it, pos);
++                }
++            }
++        }
+         // Eviction only keeps {first} + the newest few; don't serialize (or split
+         // prefill batches for) boundaries that can't survive this ingest.
+         if (boundary_ckpts.size() > state_cache_max_checkpoints) {
+@@ -631,7 +667,17 @@
          );
      } else {
          // Multimodal path - process all media paths
@@ -699,7 +746,7 @@ index ae9eed9..2a08560 100644
          num_prompt_tokens = embd.size();
          // Placeholder tokens are not vocab ids; no delimiter scan on media prompts.
          boundary_ckpts.clear();
-@@ -698,6 +708,8 @@ void llama_rn_context_completion::beginCompletion(int chat_format, common_reason
+@@ -698,6 +744,8 @@
      llama_perf_context_reset(parent_ctx->ctx);
      resetGenerationTimings();
      is_predicting = true;
@@ -708,7 +755,7 @@ index ae9eed9..2a08560 100644
  
      current_chat_format = chat_format;
      current_reasoning_format = reasoning_format;
-@@ -708,12 +720,62 @@ void llama_rn_context_completion::beginCompletion(int chat_format, common_reason
+@@ -708,12 +756,62 @@
  void llama_rn_context_completion::endCompletion() {
      generated_text += utf8_gate.finish();
      incomplete = false;
@@ -774,7 +821,27 @@ index ae9eed9..2a08560 100644
  }
  
  void llama_rn_context_completion::resetGenerationTimings() {
-@@ -1316,12 +1378,14 @@ completion_token_output llama_rn_context_completion::nextToken()
+@@ -753,2 +851,5 @@
+     spec_ctx.reset();
++#if defined(__ANDROID__)
++    draft_pools.reset();
++#endif
+     spec_batch = {};
+@@ -806,1 +907,13 @@
++#if defined(__ANDROID__)
++    // New ggml workers inherit the decoding thread's single-core affinity.
++    // Give the embedded draft its own persistent workers on the selected cores.
++    const auto & host = parent_ctx->params;
++    if (is_mtp && !parent_ctx->draft_model && host.cpuparams.mask_valid &&
++        host.cpuparams.n_threads > 1 && host.cpuparams_batch.n_threads > 0 &&
++        llama_n_threads(spec_ctx.get()) == host.cpuparams.n_threads &&
++        llama_n_threads_batch(spec_ctx.get()) == host.cpuparams_batch.n_threads) {
++        draft_pools = std::make_unique<common_threadpools>();
++        draft_pools->init(spec_ctx.get(), host);
++    }
++#endif
+     parent_ctx->params.speculative.draft.ctx_tgt = parent_ctx->ctx;
+@@ -1316,12 +1429,14 @@
          } else {
              if (llama_decode(parent_ctx->ctx, llama_batch_get_one(&embd[n_past], n_eval)))
              {
@@ -795,7 +862,7 @@ index ae9eed9..2a08560 100644
                  // Trim embd to what the memory actually contains so a later prefix
                  // match can't claim never-written cells.
                  embd.resize(n_past);
-@@ -1490,7 +1554,18 @@ size_t llama_rn_context_completion::findStoppingStrings(const std::string &text,
+@@ -1490,7 +1605,18 @@
  
  completion_token_output llama_rn_context_completion::doCompletion()
  {
@@ -816,7 +883,7 @@ index ae9eed9..2a08560 100644
      const std::string token_text = token_with_probs.tok == -1 ? "" : common_token_to_piece(parent_ctx->ctx, token_with_probs.tok);
      generated_text += utf8_gate.feed(token_text);
 diff --git a/node_modules/llama.rn/cpp/rn-completion.h b/node_modules/llama.rn/cpp/rn-completion.h
-index 2234853..f3205fe 100644
+index 2234853..21c84c9 100644
 --- a/node_modules/llama.rn/cpp/rn-completion.h
 +++ b/node_modules/llama.rn/cpp/rn-completion.h
 @@ -79,7 +79,7 @@ struct llama_rn_context_completion {
@@ -828,7 +895,15 @@ index 2234853..f3205fe 100644
      bool has_next_token = false;
      std::string prefill_text;
      std::string generated_text;
-@@ -198,6 +198,7 @@ struct llama_rn_context_completion {
+@@ -161,3 +161,6 @@
+     bool mtp_draft_mem_shared = false;
+-
++#if defined(__ANDROID__)
++    std::unique_ptr<common_threadpools> draft_pools;
++#endif
++
+     // Constructor
+@@ -198,6 +201,7 @@ struct llama_rn_context_completion {
      void beginCompletion();
      void beginCompletion(int chat_format, common_reasoning_format reasoning_format, const std::string &generation_prompt = "", const std::string &chat_parser = "");
      void endCompletion();
@@ -1181,3 +1256,80 @@ index e0b4164..ab1469d 100644
  
      backend_ctx->kernel_compile_opts = ggml_opencl_make_compile_opts(backend_ctx.get());
      CL_CHECK(clGetDeviceInfo(device, CL_DEVICE_MAX_COMPUTE_UNITS,
+diff --git a/node_modules/llama.rn/vendor/llama.cpp/common/sampling.cpp b/node_modules/llama.rn/vendor/llama.cpp/common/sampling.cpp
+index b80daa1..2241098 100644
+--- a/node_modules/llama.rn/vendor/llama.cpp/common/sampling.cpp
++++ b/node_modules/llama.rn/vendor/llama.cpp/common/sampling.cpp
+@@ -19,1 +19,60 @@
++#if defined(__ANDROID__) && defined(__aarch64__)
++#include <arm_neon.h>
++
++// For the default Qwen vocabulary, avoid expanding every logit into a
++// 12-byte candidate. Only skip work if top-k is the first active sampler.
++static bool can_filter_top_k(const common_params_sampling & p, const llama_vocab * vocab) {
++    if (p.top_k < 1 || p.top_k > 64 || p.mirostat || p.backend_sampling ||
++        p.n_probs || !p.logit_bias.empty()) return false;
++    int32_t suppressed = 0;
++    llama_vocab_get_suppress_tokens(vocab, &suppressed);
++    if (suppressed) return false;
++    for (auto type : p.samplers) {
++        switch (type) {
++            case COMMON_SAMPLER_TYPE_PENALTIES:
++                if (p.penalty_repeat != 1 || p.penalty_freq != 0 || p.penalty_present != 0) return false;
++                break;
++            case COMMON_SAMPLER_TYPE_DRY:
++                if (p.dry_multiplier != 0) return false;
++                break;
++            case COMMON_SAMPLER_TYPE_TOP_N_SIGMA:
++                if (p.top_n_sigma > 0) return false;
++                break;
++            case COMMON_SAMPLER_TYPE_TOP_K: return true;
++            default: return false;
++        }
++    }
++    return false;
++}
++
++// n is a multiple of 64. Each disjoint lane contributes one maximum,
++// so at least 64 logits reach the smallest of those maxima. Preserve
++// the entire seed prefix: partial_sort has reached this bound before
++// skipping any item, so its heap and tie handling stay identical.
++static size_t filter_top_k(const float * logits, int n, llama_token_data * out) {
++    constexpr int seed = 8192;
++    float32x4_t peaks[16];
++    for (int j = 0; j < 16; ++j) peaks[j] = vld1q_f32(logits + 4*j);
++    for (int i = 64; i < seed; i += 64) {
++        for (int j = 0; j < 16; ++j)
++            peaks[j] = vmaxq_f32(peaks[j], vld1q_f32(logits + i + 4*j));
++    }
++    for (int j = 1; j < 16; ++j) peaks[0] = vminq_f32(peaks[0], peaks[j]);
++    const float floor = vminvq_f32(peaks[0]);
++    if (!std::isfinite(floor)) return 0;
++    size_t count = 0;
++    for (int i = 0; i < seed; ++i) out[count++] = {i, logits[i], 0.0f};
++    for (int i = seed; i < n; i += 16) {
++        const float * p = logits + i;
++        auto a = vmaxq_f32(vld1q_f32(p), vld1q_f32(p + 4));
++        auto b = vmaxq_f32(vld1q_f32(p + 8), vld1q_f32(p + 12));
++        if (vmaxvq_f32(vmaxq_f32(a, b)) < floor) continue;
++        for (int j = i; j < i + 16; ++j) {
++            if (!(logits[j] < floor)) out[count++] = {j, logits[j], 0.0f};
++        }
++    }
++    return count;
++}
++#endif
++
+ // the ring buffer works similarly to std::deque, but with a fixed capacity
+@@ -159,2 +218,11 @@
+             cur.resize(n_vocab);
++#if defined(__ANDROID__) && defined(__aarch64__)
++            if (n_vocab == 248320 && !grmr && !rbudget && can_filter_top_k(params, vocab)) {
++                const size_t count = filter_top_k(logits, n_vocab, cur.data());
++                if (count) {
++                    cur_p = {cur.data(), count, -1, false};
++                    return;
++                }
++            }
++#endif
+             for (llama_token token_id = 0; token_id < n_vocab; token_id++) {

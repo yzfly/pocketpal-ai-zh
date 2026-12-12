@@ -2,7 +2,7 @@
  * @format
  */
 
-import {StatusBar} from 'react-native';
+import {AppState, StatusBar} from 'react-native';
 import React from 'react';
 import App from '../App';
 import {useTheme} from '../src/hooks/useTheme';
@@ -22,6 +22,35 @@ const {__setHydrated} = require('mobx-persist-store');
 
 afterEach(() => {
   __setHydrated(true);
+});
+
+it('checks for updates at launch and when returning to the foreground', () => {
+  const {updateService} = require('../src/services');
+  const listener = jest.mocked(AppState.addEventListener);
+  const e2e = (global as any).__E2E__;
+  try {
+    (global as any).__E2E__ = false;
+    updateService.supported = true;
+    updateService.autoCheck.mockClear();
+    listener.mockClear();
+    const result = render(<App />);
+    expect(updateService.autoCheck).toHaveBeenCalledTimes(1);
+    act(() => {
+      for (const [event, callback] of listener.mock.calls) {
+        if (event === 'change') {
+          callback('background');
+          callback('active');
+        }
+      }
+    });
+    expect(updateService.autoCheck).toHaveBeenCalledTimes(2);
+    expect(updateService.autoCheck).toHaveBeenLastCalledWith('resume');
+    result.unmount();
+  } finally {
+    listener.mockClear();
+    updateService.supported = false;
+    (global as any).__E2E__ = e2e;
+  }
 });
 
 it('renders correctly', () => {

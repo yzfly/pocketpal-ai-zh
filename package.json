@@ -1,6 +1,6 @@
 {
   "name": "PocketWisdom",
-  "version": "1.26.0",
+  "version": "1.26.1",
   "private": true,
   "scripts": {
     "prepare": "husky",

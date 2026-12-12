@@ -1,6 +1,7 @@
 import * as React from 'react';
 import {
   Appearance,
+  AppState,
   Dimensions,
   StatusBar,
   StyleSheet,
@@ -125,10 +126,19 @@ const App = observer(() => {
     palStore.upgradeLookieDefaultModel(modelStore);
     // Restore the account session (no-op when not configured).
     accountService.init().catch(() => {});
-    // Check for an in-app update (Android, throttled; no-op when unconfigured).
-    if (!__E2E__) {
-      updateService.autoCheck().catch(() => {});
+  }, []);
+
+  React.useEffect(() => {
+    if (__E2E__ || !updateService.supported) {
+      return;
     }
+    updateService.autoCheck().catch(() => {});
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        updateService.autoCheck('resume').catch(() => {});
+      }
+    });
+    return () => subscription.remove();
   }, []);
 
   return (

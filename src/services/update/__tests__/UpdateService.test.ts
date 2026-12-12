@@ -144,9 +144,25 @@ describe('UpdateService with fallbacks', () => {
   };
   let service: any;
   let native: any;
+  const storage = new Map<string, string>();
+  const online = () => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => manifest,
+    });
+    (global as any).fetch = fetchMock;
+    return fetchMock;
+  };
 
   beforeEach(() => {
     jest.resetModules();
+    storage.clear();
+    jest.doMock('@react-native-async-storage/async-storage', () => ({
+      getItem: async (key: string) => storage.get(key) ?? null,
+      setItem: async (key: string, value: string) => {
+        storage.set(key, value);
+      },
+    }));
     require('react-native').Platform.OS = 'android';
     native = {
       download: jest.fn(async (url: string) => url),
@@ -172,6 +188,7 @@ describe('UpdateService with fallbacks', () => {
   });
 
   afterEach(() => {
+    jest.dontMock('@react-native-async-storage/async-storage');
     jest.dontMock('../../../specs/NativeAppUpdate');
   });
 
@@ -207,6 +224,48 @@ describe('UpdateService with fallbacks', () => {
     (global as any).fetch = jest.fn().mockRejectedValue(new Error('offline'));
     await service.autoCheck();
     expect(native.cleanup).toHaveBeenCalledWith(service.currentVersionCode);
+  });
+
+  it('retries an offline launch on resume without repeating cleanup', async () => {
+    await service.autoCheck();
+    expect(service.status).toBe('error');
+    online();
+    await service.autoCheck('resume');
+    expect(service.dialogVisible).toBe(true);
+    expect(native.cleanup).toHaveBeenCalledTimes(1);
+  });
+
+  it('throttles successful checks for six hours but allows manual checks', async () => {
+    const fetchMock = online();
+    await service.autoCheck();
+    await service.dismiss();
+    fetchMock.mockClear();
+    await service.autoCheck('resume');
+    expect(fetchMock).not.toHaveBeenCalled();
+    await expect(service.check()).resolves.toBe(true);
+    storage.set('update.lastCheckAt', String(Date.now() - 21600000));
+    await service.autoCheck('resume');
+    expect(service.dialogVisible).toBe(true);
+  });
+
+  it('shares concurrent checks and respects a skipped version on resume', async () => {
+    const fetchMock = online();
+    storage.set('update.skippedVersionCode', '999');
+    await service.autoCheck('resume');
+    expect(service.dialogVisible).toBe(false);
+    fetchMock.mockClear();
+    await expect(
+      Promise.all([service.check(), service.check()]),
+    ).resolves.toEqual([true, true]);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('preserves the open installer dialog on resume', async () => {
+    service.status = 'needPermission';
+    service.showDialog();
+    await service.autoCheck('resume');
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(service.status).toBe('needPermission');
   });
 
   it('reports an error when no manifest url works', async () => {

@@ -233,10 +233,14 @@ export class UpdateService {
   /** 弹窗是否显示 */
   dialogVisible = false;
 
+  private pendingCheck: Promise<boolean> | null = null;
   private downloadId: string | null = null;
 
   constructor() {
-    makeAutoObservable<UpdateService, 'downloadId'>(this, {downloadId: false});
+    makeAutoObservable<UpdateService, 'downloadId' | 'pendingCheck'>(this, {
+      downloadId: false,
+      pendingCheck: false,
+    });
   }
 
   get supported(): boolean {
@@ -252,40 +256,51 @@ export class UpdateService {
     return !!min && this.currentVersionCode < min;
   }
 
-  /** 启动时调用：间隔内只查一次，跳过用户选择“忽略”的版本 */
-  async autoCheck(): Promise<void> {
+  /** 启动和回到前台时检查，跳过用户忽略的版本 */
+  async autoCheck(trigger: 'launch' | 'resume' = 'launch'): Promise<void> {
     if (!this.supported) {
       return;
     }
-    // 更新装好后，上一次下载的安装包（约 200 MB）不再有用，启动时清掉
-    NativeAppUpdate?.cleanup?.(this.currentVersionCode)?.catch(() => {});
-    try {
-      const last = Number(await AsyncStorage.getItem(LAST_CHECK_KEY)) || 0;
-      if (Date.now() - last < AUTO_CHECK_INTERVAL_MS) {
-        return;
-      }
-      await AsyncStorage.setItem(LAST_CHECK_KEY, String(Date.now()));
-    } catch {}
-    const found = await this.check();
-    if (!found || !this.manifest) {
-      return;
+    if (trigger === 'launch') {
+      NativeAppUpdate?.cleanup?.(this.currentVersionCode)?.catch(() => {});
     }
     let skipped = 0;
     try {
+      const last = Number(await AsyncStorage.getItem(LAST_CHECK_KEY)) || 0;
+      const elapsed = Date.now() - last;
+      if (last && elapsed >= 0 && elapsed < AUTO_CHECK_INTERVAL_MS) {
+        return;
+      }
       skipped = Number(await AsyncStorage.getItem(SKIP_KEY)) || 0;
     } catch {}
-    if (this.forced || skipped !== Number(this.manifest.versionCode)) {
-      runInAction(() => {
-        this.dialogVisible = true;
-      });
+    // 从安装权限页返回时保留弹窗和下载状态。
+    if (this.dialogVisible || this.pendingCheck) {
+      return;
+    }
+    const found = await this.check();
+    if (
+      found &&
+      this.manifest &&
+      (this.forced || skipped !== Number(this.manifest.versionCode))
+    ) {
+      this.showDialog();
     }
   }
 
-  /** 手动检查（“关于”页）；返回是否有新版本 */
-  async check(): Promise<boolean> {
+  /** 手动检查可绕过时间限制，与正在进行的自动检查共用请求 */
+  check(): Promise<boolean> {
     if (!this.supported) {
-      return false;
+      return Promise.resolve(false);
     }
+    if (!this.pendingCheck) {
+      this.pendingCheck = this.performCheck().finally(() => {
+        this.pendingCheck = null;
+      });
+    }
+    return this.pendingCheck;
+  }
+
+  private async performCheck(): Promise<boolean> {
     runInAction(() => {
       this.status = 'checking';
       this.error = null;
@@ -297,6 +312,10 @@ export class UpdateService {
         this.manifest = found;
         this.status = newer ? 'available' : 'upToDate';
       });
+      // 断网失败不占用检查间隔，回到前台时可立即重试。
+      try {
+        await AsyncStorage.setItem(LAST_CHECK_KEY, String(Date.now()));
+      } catch {}
       return newer;
     } catch {
       runInAction(() => {
