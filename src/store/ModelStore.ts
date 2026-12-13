@@ -1094,6 +1094,12 @@ class ModelStore {
       Platform.OS as ClassifyPlatform,
     );
     const flat = rules.tiers[tier].models.flatMap(candidate => {
+      if (
+        candidate.model === 'qwen4-35b-a3b' &&
+        !(signals.ramBytes >= (candidate.minRamGb ?? 16) * 1e9)
+      ) {
+        return [];
+      }
       const {hfModel, modelFile} = this.candidateToPair(candidate);
       const llm = hfAsModel(hfModel, modelFile);
       let named = candidate.displayName

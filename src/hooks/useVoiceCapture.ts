@@ -15,6 +15,7 @@ import {
   ASR_NO_AUDIO_MS,
   ASR_PROMPT_CHARS,
   ASR_SAMPLE_RATE,
+  ASR_TIERS,
   SpeechSegmenter,
   energyVad,
   inputLevel,
@@ -64,9 +65,21 @@ export function useVoiceCapture(
     });
   }, []);
 
-  const releaseEngine = useCallback(() => {
-    enqueueEngine(() => whisperAsrEngine.release());
-  }, [enqueueEngine]);
+  const releaseRef = useRef<ReturnType<typeof whisperAsrEngine.claim> | null>(
+    null,
+  );
+  const releaseEngine = useCallback(
+    (keepWarm = false) => {
+      const release = releaseRef.current;
+      releaseRef.current = null;
+      if (release) {
+        enqueueEngine(() =>
+          release(keepWarm && AppState.currentState === 'active'),
+        );
+      }
+    },
+    [enqueueEngine],
+  );
 
   const transcribeSegment = useCallback(
     (pcm: Uint8Array, session: number) => {
@@ -158,12 +171,17 @@ export function useVoiceCapture(
         transcribeSegment(tail, session);
       }
 
+      const stopped = Date.now();
       asrStore.setCaptureState('transcribing');
       await engineQueueRef.current;
       if (session !== sessionRef.current) {
         return;
       }
-      releaseEngine();
+      releaseEngine(
+        !failedRef.current &&
+          !!ASR_TIERS[asrStore.selectedTier].projector &&
+          asrStore.acceptedCaptureBytes === null,
+      );
       const text = textsRef.current.join(' ');
       if (failedRef.current && text.length === 0) {
         asrStore.setError('transcribe_failed');
@@ -172,6 +190,11 @@ export function useVoiceCapture(
       asrStore.resetCapture();
       if (text.length > 0) {
         onTranscriptRef.current(text);
+        if (ASR_TIERS[asrStore.selectedTier].projector) {
+          console.log(
+            `[ASR] ${asrStore.selectedTier} stopToTextMs=${Date.now() - stopped}`,
+          );
+        }
       }
       if (failedRef.current) {
         asrStore.setError('transcript_partial');
@@ -290,8 +313,19 @@ export function useVoiceCapture(
           }
         }
       });
+      releaseRef.current = whisperAsrEngine.claim();
       AudioRecord.start();
       asrStore.setCaptureState('recording');
+      // Overlap GGUF and projector initialization with microphone capture.
+      // transcribe() shares this load, or retries if preloading failed.
+      const tier = asrStore.selectedTier;
+      if (ASR_TIERS[tier].projector && !asrStore.chatBusyOnCpu) {
+        whisperAsrEngine.preload(tier).catch(err => {
+          if (session === sessionRef.current && recordingRef.current) {
+            console.warn('[ASR] preload failed', err);
+          }
+        });
+      }
       maxTimerRef.current = setTimeout(() => {
         // Reaching the cap ends capture as if the user tapped stop.
         finish(session).catch(() => {});
@@ -301,11 +335,12 @@ export function useVoiceCapture(
         if (chunkCount === 0 && session === sessionRef.current) {
           teardownCapture();
           segmenterRef.current = null;
+          releaseEngine();
           asrStore.setError('mic_unavailable');
         }
       }, ASR_NO_AUDIO_MS);
     })();
-  }, [finish, teardownCapture, transcribeSegment]);
+  }, [finish, releaseEngine, teardownCapture, transcribeSegment]);
   startRef.current = start;
 
   const stop = useCallback(() => {

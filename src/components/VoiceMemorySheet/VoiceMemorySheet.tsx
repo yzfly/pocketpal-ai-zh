@@ -6,7 +6,7 @@ import {Button, Text} from 'react-native-paper';
 import {Sheet} from '../Sheet';
 import {useTheme} from '../../hooks';
 import {L10nContext, formatBytes} from '../../utils';
-import {asrTierLabel} from '../../utils/asrTierLabel';
+import {asrModelTemplate, asrTierLabel} from '../../utils/asrTierLabel';
 import {advertisedRamBytes} from '../../utils/memoryDisplay';
 import {t} from '../../locales';
 import type {VoiceMemoryFit} from '../../services/voice';
@@ -49,7 +49,9 @@ export const VoiceMemorySheet: React.FC<VoiceMemorySheetProps> = ({
     },
     stt: {
       label: fit
-        ? t(strings.memorySttRowModel, {tier: asrTierLabel(fit.sttTier, l10n)})
+        ? t(asrModelTemplate(strings.memorySttRowModel, fit.sttTier), {
+            tier: asrTierLabel(fit.sttTier, l10n),
+          })
         : '',
       color: theme.colors.tertiary,
     },

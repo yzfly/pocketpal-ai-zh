@@ -17,6 +17,11 @@ import type {
   AsrTier,
   AsrTranscript,
 } from '../../types';
+import {initQwenAsr} from '../qwen';
+
+type RecognitionContext =
+  | WhisperContext
+  | Awaited<ReturnType<typeof initQwenAsr>>;
 
 // Whisper writes non-speech as bracketed tags such as "[Music]",
 // "[BLANK_AUDIO]" or "(music)", and whisper.rn has no option to suppress them.
@@ -27,27 +32,63 @@ function stripNonSpeechTags(text: string): string {
 }
 
 /**
- * Whisper ASR engine (whisper.rn / whisper.cpp GGML models).
- *
- * Each tier (`base`/`small`/`large-turbo`) is an independent on-disk install
- * under `asr/<tier>/`, with its own version sentinel written as the final
- * download step so an interrupted download never reports installed. Install
- * truth lives on disk; no store flag mirrors it.
- *
- * Transcription runs entirely on-device: `initWhisper` loads the local GGML
- * model and `transcribeData` decodes a captured PCM buffer. The only network
- * call in this engine is the HuggingFace model download in `downloadModel`.
+ * The voice pipeline shares one active recognition context. Whisper uses
+ * a single GGML file. Qwen3-ASR also needs a matching audio projector.
+ * Both use the same verified download, sentinel and release lifecycle.
  */
 export class WhisperAsrEngine implements AsrEngine {
-  private context: WhisperContext | null = null;
+  private context: RecognitionContext | null = null;
   private loadedTier: AsrTier | null = null;
-  private loading: {tier: AsrTier; promise: Promise<WhisperContext>} | null =
-    null;
+  private loading: {
+    tier: AsrTier;
+    generation: number;
+    promise: Promise<RecognitionContext>;
+  } | null = null;
   // Bumped by release(); a load that finishes after a release frees its
   // context instead of keeping it.
   private generation = 0;
   private stopTranscription: (() => Promise<void>) | null = null;
   private inFlight: Promise<unknown> | null = null;
+
+  private owner = 0;
+  private idleTimer: ReturnType<typeof setTimeout> | null = null;
+  private releasing: Promise<void> | null = null;
+
+  private clearIdleTimer() {
+    if (this.idleTimer) {
+      clearTimeout(this.idleTimer);
+      this.idleTimer = null;
+    }
+  }
+
+  // A delayed dictation cleanup must never tear down a newer voice session.
+  claim() {
+    this.clearIdleTimer();
+    const owner = ++this.owner;
+    return async (keepWarm = false) => {
+      if (owner !== this.owner) {
+        return;
+      }
+      this.clearIdleTimer();
+      if (keepWarm && this.context && !this.inFlight) {
+        this.idleTimer = setTimeout(() => {
+          if (owner === this.owner) {
+            this.release().catch(err =>
+              console.warn('[ASR] idle release failed', err),
+            );
+          }
+        }, 20000);
+      } else {
+        await this.release();
+      }
+    };
+  }
+
+  async releaseIdle() {
+    if (this.idleTimer) {
+      await this.release();
+    }
+  }
 
   private getRoot(): string {
     return Platform.OS === 'ios'
@@ -74,6 +115,15 @@ export class WhisperAsrEngine implements AsrEngine {
   async isInstalled(tier: AsrTier): Promise<boolean> {
     try {
       if (!(await RNFS.exists(this.getModelPath(tier)))) {
+        return false;
+      }
+      const projector = ASR_TIERS[tier].projector;
+      if (
+        projector &&
+        !(await RNFS.exists(
+          `${this.getTierDir(tier)}/${projector.modelFilename}`,
+        ))
+      ) {
         return false;
       }
       return this.isSentinelAtCurrentVersion(tier);
@@ -123,7 +173,24 @@ export class WhisperAsrEngine implements AsrEngine {
     await RNFS.mkdir(tierDir, {NSURLIsExcludedFromBackupKey: true});
 
     try {
-      await this.downloadVerified(manifest, tier, onProgress);
+      const {projector, estimatedBytes} = manifest;
+      const mainBytes = estimatedBytes - (projector?.estimatedBytes ?? 0);
+      await this.downloadVerified(
+        {...manifest, estimatedBytes: mainBytes},
+        tier,
+        progress => onProgress?.((progress * mainBytes) / estimatedBytes),
+      );
+      if (projector) {
+        await this.downloadVerified(
+          {...projector, mirrorUrls: []},
+          tier,
+          progress =>
+            onProgress?.(
+              (mainBytes + progress * projector.estimatedBytes) /
+                estimatedBytes,
+            ),
+        );
+      }
 
       // Version sentinel is the FINAL disk write: if the process is killed
       // before this, isInstalled() reports false and the download is cleanly
@@ -154,12 +221,21 @@ export class WhisperAsrEngine implements AsrEngine {
    * SHA-256，校验不过就删掉换下一个。全部失败时抛出最后一个错误。
    */
   private async downloadVerified(
-    manifest: (typeof ASR_TIERS)[AsrTier],
+    manifest: Pick<
+      (typeof ASR_TIERS)[AsrTier],
+      'modelFilename' | 'modelUrl' | 'mirrorUrls' | 'sha256' | 'estimatedBytes'
+    >,
     tier: AsrTier,
     onProgress?: AsrProgressCallback,
   ): Promise<void> {
-    const modelPath = this.getModelPath(tier);
-    const sources = [applyHfMirror(manifest.modelUrl), ...manifest.mirrorUrls];
+    const modelPath = `${this.getTierDir(tier)}/${manifest.modelFilename}`;
+    const sources = new Set([
+      applyHfMirror(manifest.modelUrl),
+      ...manifest.mirrorUrls,
+    ]);
+    if (ASR_TIERS[tier].projector) {
+      sources.add(manifest.modelUrl);
+    }
     let lastError: Error = new Error(
       `Failed to download ${manifest.modelFilename}`,
     );
@@ -215,24 +291,40 @@ export class WhisperAsrEngine implements AsrEngine {
     }
   }
 
-  private ensureContext(tier: AsrTier): Promise<WhisperContext> {
+  private ensureContext(tier: AsrTier): Promise<RecognitionContext> {
+    this.clearIdleTimer();
+    if (this.releasing) {
+      return this.releasing.then(() => this.ensureContext(tier));
+    }
     if (this.context && this.loadedTier === tier) {
       return Promise.resolve(this.context);
     }
-    if (this.loading?.tier === tier) {
+    if (
+      this.loading?.tier === tier &&
+      this.loading.generation === this.generation
+    ) {
       return this.loading.promise;
     }
     const previous = this.loading?.promise;
     const generation = this.generation;
     const promise = (async () => {
       await previous?.catch(() => {});
+      if (generation !== this.generation) {
+        throw new Error('ASR load cancelled');
+      }
       await this.releaseContext();
-      const context = await initWhisper({
-        filePath: this.getModelPath(tier),
-        // CoreML sidecar is an optional accelerator; absence degrades to the
-        // GGUF CPU path. Falling back to CPU never blocks transcription.
-        useCoreMLIos: Platform.OS === 'ios',
-      });
+      const projector = ASR_TIERS[tier].projector;
+      const context = projector
+        ? await initQwenAsr(
+            this.getModelPath(tier),
+            `${this.getTierDir(tier)}/${projector.modelFilename}`,
+          )
+        : await initWhisper({
+            filePath: this.getModelPath(tier),
+            // CoreML sidecar is an optional accelerator; absence degrades to the
+            // GGUF CPU path. Falling back to CPU never blocks transcription.
+            useCoreMLIos: Platform.OS === 'ios',
+          });
       if (generation !== this.generation) {
         await context.release().catch(() => {});
         throw new Error('ASR context released while loading');
@@ -241,7 +333,7 @@ export class WhisperAsrEngine implements AsrEngine {
       this.loadedTier = tier;
       return context;
     })();
-    const loading = {tier, promise};
+    const loading = {tier, promise, generation};
     this.loading = loading;
     promise
       .finally(() => {
@@ -280,7 +372,9 @@ export class WhisperAsrEngine implements AsrEngine {
       return result.isAborted
         ? {text: '', language: ''}
         : {
-            text: stripNonSpeechTags(result.result),
+            text: ASR_TIERS[tier].projector
+              ? result.result
+              : stripNonSpeechTags(result.result),
             language: result.language ?? '',
           };
     } finally {
@@ -296,12 +390,22 @@ export class WhisperAsrEngine implements AsrEngine {
   }
 
   /** Stops an in-flight decode and waits for it before freeing the context. */
-  async release(): Promise<void> {
+  release(): Promise<void> {
+    this.clearIdleTimer();
+    if (this.releasing) {
+      return this.releasing;
+    }
     this.generation++;
-    this.loading = null;
-    await this.stopTranscription?.().catch(() => {});
-    await this.inFlight?.catch(() => {});
-    await this.releaseContext();
+    // Let a cancelled load dispose its own result. Only a subsequent load
+    // waits for it, so closing a session never blocks on initialization.
+    this.releasing = (async () => {
+      await this.stopTranscription?.().catch(() => {});
+      await this.inFlight?.catch(() => {});
+      await this.releaseContext();
+    })().finally(() => {
+      this.releasing = null;
+    });
+    return this.releasing;
   }
 
   private async releaseContext(): Promise<void> {

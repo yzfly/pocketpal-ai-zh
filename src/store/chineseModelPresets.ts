@@ -31,6 +31,24 @@ import type {
 // 文件名与字节数均按 Hugging Face 仓库核对（2026-11-08）。
 
 // ── 通用对话（通义千问 Qwen3.5，Apache-2.0，带视觉）──────────────────
+// 单文件 GGUF，避免只下载分片首卷。仅在大内存旗舰上推荐。
+const QWEN4: RuleCandidate = {
+  model: 'qwen4-35b-a3b',
+  displayName: 'Qwen4 Mobile · 96E Turbo',
+  hfRepo: 'RTorney/Qwen4-35B-A3B-Tarkh-Mobile-GGUF',
+  hfFilename: 'Qwen4-35B-A3B-Tarkh-Mobile-96E-Turbo-Q4Core-Q2-PV.gguf',
+  params: 35372299392,
+  sizeBytes: 10842199232,
+  minRamGb: 16,
+  multimodal: true,
+  mmproj: {
+    hfRepo: 'RTorney/Qwen4-35B-A3B-Tarkh-Mobile-GGUF',
+    hfFilename: 'mmproj-Qwen4-35B-A3B-Q8_0.gguf',
+    sizeBytes: 614194080,
+    modalities: ['vision'],
+  },
+};
+
 const QWEN35_0_8B: RuleCandidate = {
   model: 'qwen3.5-0.8b',
   displayName: '口袋助手 mini',
@@ -296,6 +314,7 @@ export const chineseExtraCandidates: Record<Tier, RuleCandidate[]> = {
     MINICPM_V47_1B,
     QWEN35_2B_UNCENSORED,
     QWEN35_4B_UNCENSORED,
+    QWEN4,
   ],
 };
 
@@ -365,6 +384,7 @@ export const chineseOnboardingModels: Record<
 // 模型卡片在名称下方显示，按 RuleCandidate.model 标识索引。只讲“适合做什么、
 // 有什么要求”，不出现量化、参数量等技术细节（技术信息仍在卡片展开详情里）。
 export const chineseModelTaglines: Record<string, string> = {
+  'qwen4-35b-a3b': '社区裁剪量化版，含视觉约 11.46 GB，建议 16 GB 以上内存',
   'qwen3.5-0.8b': '最小最快，入门手机也能流畅聊天',
   'qwen3.5-2b': '日常聊天又快又好，大多数手机首选',
   'qwen3.5-4b': '更聪明、回答更全面，还能看图',

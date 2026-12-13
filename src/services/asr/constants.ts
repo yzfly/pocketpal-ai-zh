@@ -158,6 +158,35 @@ const WHISPER_CPP_MIRROR_BASES = [
 const mirrorsFor = (filename: string) =>
   WHISPER_CPP_MIRROR_BASES.map(base => `${base}/${filename}`);
 
+function qwenAsr(
+  size: '0.6' | '1.7',
+  bytes: number,
+  sha256: string,
+  projectorBytes: number,
+  projectorHash: string,
+  runtimeBytes: number,
+): AsrTierManifest {
+  const name = `Qwen3-ASR-${size}B`;
+  const base = `https://huggingface.co/ggml-org/${name}-GGUF/resolve/main`;
+  const modelFilename = `${name}-Q8_0.gguf`;
+  const projector = `mmproj-${modelFilename}`;
+  return {
+    tier: `qwen3-${size}b`,
+    modelFilename,
+    modelUrl: `${base}/${modelFilename}`,
+    mirrorUrls: [],
+    sha256,
+    estimatedBytes: bytes + projectorBytes,
+    runtimeBytes,
+    projector: {
+      modelFilename: projector,
+      modelUrl: `${base}/${projector}`,
+      sha256: projectorHash,
+      estimatedBytes: projectorBytes,
+    },
+  };
+}
+
 /**
  * Per-tier model manifests. Each tier is an independent on-disk install with
  * its own subdirectory and sentinel. `estimatedBytes` is the exact summed
@@ -170,6 +199,22 @@ const mirrorsFor = (filename: string) =>
  * blocks transcription, so it is not part of the install-truth manifest.
  */
 export const ASR_TIERS: Record<AsrTier, AsrTierManifest> = {
+  'qwen3-0.6b': qwenAsr(
+    '0.6',
+    804749536,
+    '05c9e10cecb37f6fc0cac0e786195dba82f12c15021f0b8a09473dbf3b6f090d',
+    214392544,
+    '3b5e371a03e7d14bc1b5a66f38ff3c5eec3a99b3f96deb72b3814da9adafb16d',
+    1800000000,
+  ),
+  'qwen3-1.7b': qwenAsr(
+    '1.7',
+    2165035232,
+    'cd5f5ce9d7c9c03ff47d54d7f2726e63a39e61e3001640c5d08b6e4d3aed1e6d',
+    355709376,
+    '24eaf9a96fa94fe36ed0c1de68d44cccdb3f2229ee614e5b1b5bab951bc37883',
+    3600000000,
+  ),
   base: {
     tier: 'base',
     modelFilename: 'ggml-base-q8_0.bin',
@@ -203,4 +248,10 @@ export const ASR_TIERS: Record<AsrTier, AsrTierManifest> = {
 export const ASR_DEFAULT_TIER: AsrTier = 'base';
 
 /** Ordered tiers for UI listing (low-end → flagship). */
-export const ASR_TIER_ORDER: AsrTier[] = ['base', 'small', 'large-turbo'];
+export const ASR_TIER_ORDER: AsrTier[] = [
+  'base',
+  'small',
+  'large-turbo',
+  'qwen3-0.6b',
+  'qwen3-1.7b',
+];

@@ -7,7 +7,7 @@ import {ProgressBar, Text} from 'react-native-paper';
 import {useTheme} from '../../hooks';
 import {asrStore} from '../../store';
 import {L10nContext, formatBytes} from '../../utils';
-import {asrTierLabel} from '../../utils/asrTierLabel';
+import {asrModelTemplate, asrTierLabel} from '../../utils/asrTierLabel';
 import {t} from '../../locales';
 import {
   ASR_DISK_HEADROOM_FACTOR,
@@ -65,7 +65,7 @@ export const WhisperModelRow: React.FC<WhisperModelRowProps> = observer(
           <View style={styles.rowText}>
             <Text variant="titleSmall">{strings.sttRowTitle}</Text>
             <Text variant="bodySmall" style={styles.detail}>
-              {t(strings.sttRowModel, {
+              {t(asrModelTemplate(strings.sttRowModel, tier), {
                 tier: asrTierLabel(tier, l10n),
                 size: formatBytes(bytes, 0),
               })}

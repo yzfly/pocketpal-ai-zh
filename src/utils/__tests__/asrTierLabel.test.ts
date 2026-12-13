@@ -8,6 +8,8 @@ describe('asrTierLabel', () => {
       'Base',
       'Small',
       'Large Turbo',
+      'Qwen3-ASR 0.6B',
+      'Qwen3-ASR 1.7B',
     ]);
   });
 
@@ -16,6 +18,8 @@ describe('asrTierLabel', () => {
       'Default, fast',
       'More accurate, slower. Better for other languages',
       'Very slow on most phones',
+      'Q8 · RAM ≈ 1.8 GB',
+      'Q8 · RAM ≈ 3.6 GB',
     ]);
   });
 });

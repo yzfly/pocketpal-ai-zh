@@ -296,8 +296,8 @@ class VoiceModeController {
     try {
       await withStartTimeout(this.engine.prepare(tier));
     } catch (err) {
-      console.warn('[voiceMode] prepare failed:', err);
       if (session === this.session) {
+        console.warn('[voiceMode] prepare failed:', err);
         warn(uiStore.l10n.voiceMode.startFailed);
         this.exit('start_failed');
       }

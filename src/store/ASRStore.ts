@@ -70,16 +70,22 @@ export class ASRStore {
     base: 'not_installed',
     small: 'not_installed',
     'large-turbo': 'not_installed',
+    'qwen3-0.6b': 'not_installed',
+    'qwen3-1.7b': 'not_installed',
   };
   downloadProgress: Record<AsrTier, number> = {
     base: 0,
     small: 0,
     'large-turbo': 0,
+    'qwen3-0.6b': 0,
+    'qwen3-1.7b': 0,
   };
   downloadError: Record<AsrTier, string | null> = {
     base: null,
     small: null,
     'large-turbo': null,
+    'qwen3-0.6b': null,
+    'qwen3-1.7b': null,
   };
 
   // Free disk bytes, refreshed when the setup surface opens.
@@ -277,6 +283,11 @@ export class ASRStore {
   }
 
   private setSelectedTier(tier: AsrTier): void {
+    if (this.selectedTier !== tier) {
+      whisperAsrEngine
+        .releaseIdle()
+        .catch(err => console.warn('[ASR] tier change release failed', err));
+    }
     this.selectedTier = tier;
   }
 

@@ -850,6 +850,22 @@ describe('ModelStore', () => {
       },
     };
 
+    it('keeps the Qwen4 mobile pair off lower-memory devices', () => {
+      const candidate = chinesePresets.chineseExtraCandidates.flagship.find(
+        c => c.model === 'qwen4-35b-a3b',
+      );
+      const rules = makeRules([candidate]);
+      expect(modelStore.resolvePresetModels(rules, signals)).toEqual([]);
+      const models = modelStore.resolvePresetModels(rules, {
+        ...signals,
+        ramBytes: 16e9,
+      });
+      expect(models.map(m => m.id)).toEqual([
+        expect.stringContaining('96E-Turbo-Q4Core-Q2-PV.gguf'),
+        expect.stringContaining('mmproj-Qwen4-35B-A3B-Q8_0.gguf'),
+      ]);
+    });
+
     it('synthesizes a tier LLM into an origin:HF Model with a derived downloadUrl', () => {
       const presets = modelStore.resolvePresetModels(
         makeRules([llmCandidate]) as any,

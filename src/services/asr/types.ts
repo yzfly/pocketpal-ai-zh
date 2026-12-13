@@ -6,8 +6,13 @@
  * neural-engine pattern (per-tier on-disk install + version sentinel).
  */
 
-/** Whisper model size tiers offered to the user. */
-export type AsrTier = 'base' | 'small' | 'large-turbo';
+/** Offline speech recognition models offered to the user. */
+export type AsrTier =
+  | 'base'
+  | 'small'
+  | 'large-turbo'
+  | 'qwen3-0.6b'
+  | 'qwen3-1.7b';
 
 /**
  * Model download lifecycle for a tier. Reuses the TTS `NeuralDownloadState`
@@ -41,7 +46,13 @@ export type AsrErrorKind =
 /** Static per-tier model manifest (URL + filename + size). */
 export interface AsrTierManifest {
   tier: AsrTier;
-  /** Local filename of the GGML model bin. */
+  projector?: {
+    modelFilename: string;
+    modelUrl: string;
+    sha256: string;
+    estimatedBytes: number;
+  };
+  /** Local filename of the primary model. */
   modelFilename: string;
   /** HuggingFace download URL for the model bin. */
   modelUrl: string;
@@ -54,7 +65,7 @@ export interface AsrTierManifest {
   sha256: string;
   /** Exact summed byte size of the downloaded file(s); feeds disk preflight. */
   estimatedBytes: number;
-  /** Peak memory while transcribing: weights plus whisper's buffers. */
+  /** Peak memory while transcribing: weights plus inference buffers. */
   runtimeBytes: number;
 }
 

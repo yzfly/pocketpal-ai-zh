@@ -1333,3 +1333,18 @@ index b80daa1..2241098 100644
 +            }
 +#endif
              for (llama_token token_id = 0; token_id < n_vocab; token_id++) {
+diff --git a/node_modules/llama.rn/vendor/llama.cpp/src/llama-vocab.cpp b/node_modules/llama.rn/vendor/llama.cpp/src/llama-vocab.cpp
+--- a/node_modules/llama.rn/vendor/llama.cpp/src/llama-vocab.cpp
++++ b/node_modules/llama.rn/vendor/llama.cpp/src/llama-vocab.cpp
+@@ -2606,6 +2606,11 @@
+                 pre_type = LLAMA_VOCAB_PRE_TYPE_QWEN2;
+                 clean_spaces = false;
+             } else if (
++                    tokenizer_pre == "qwen4") {
++                pre_type = LLAMA_VOCAB_PRE_TYPE_QWEN35;
++                ignore_merges = true;
++                clean_spaces = false;
++            } else if (
+                     tokenizer_pre == "qwen35") {
+                 pre_type = LLAMA_VOCAB_PRE_TYPE_QWEN35;
+                 clean_spaces = false;

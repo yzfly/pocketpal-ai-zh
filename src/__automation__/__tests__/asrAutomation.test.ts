@@ -105,11 +105,9 @@ describe('runAsrCommand', () => {
     await runAsrCommand('tiers::none');
 
     expect(asrStore.asrAvailable).toBe(true);
-    expect(ASR_TIER_ORDER.map(t => asrStore.downloadStates[t])).toEqual([
-      'not_installed',
-      'not_installed',
-      'not_installed',
-    ]);
+    expect(ASR_TIER_ORDER.map(t => asrStore.downloadStates[t])).toEqual(
+      ASR_TIER_ORDER.map(() => 'not_installed'),
+    );
     expect(asrStore.selectedTier).toBe(ASR_DEFAULT_TIER);
   });
 
@@ -121,6 +119,8 @@ describe('runAsrCommand', () => {
       base: 'ready',
       small: 'ready',
       'large-turbo': 'not_installed',
+      'qwen3-0.6b': 'not_installed',
+      'qwen3-1.7b': 'not_installed',
     });
     expect(asrStore.selectedTier).toBe('small');
   });
@@ -130,7 +130,9 @@ describe('runAsrCommand', () => {
     await runAsrCommand('tiers::base,small,large-turbo');
 
     expect(asrStore.isSelectedTierReady).toBe(true);
-    expect(Object.values(asrStore.downloadError)).toEqual([null, null, null]);
+    expect(Object.values(asrStore.downloadError)).toEqual(
+      ASR_TIER_ORDER.map(() => null),
+    );
     expect(asrStore.selectedTier).toBe('base');
   });
 

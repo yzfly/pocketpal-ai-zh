@@ -90,8 +90,8 @@ android {
         applicationId "com.pocketwisdom"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 170
-        versionName "1.26.1"
+        versionCode 171
+        versionName "1.27.0"
         ndk {
             // 口袋AI：跟随 -PreactNativeArchitectures，只打 arm64 的发行包里
             // 不再混入其他库自带的 x86_64 文件（约 27 MB）。
